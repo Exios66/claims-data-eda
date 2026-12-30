@@ -100,7 +100,8 @@ def text_to_pdf(text: str, header: str) -> bytes:
                 f"/Contents {content_id} 0 R >>\nendobj\n"
             ).encode()
         )
-        objects.append(f"{content_id} 0 obj\n<< /Length {len(stream)} >>\nstream\n".encode() + stream + b"endstream\nendobj\n")
+        head = f"{content_id} 0 obj\n<< /Length {len(stream)} >>\nstream\n".encode()
+        objects.append(head + stream + b"endstream\nendobj\n")
         objects.append(
             f"{font_id} 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n".encode()
         )
@@ -227,7 +228,8 @@ def main(argv: list[str] | None = None) -> int:
         wanted = set(args.record_ids.split(","))
         picked = [r for r in rows if (r.get("filename") or "").replace(".txt", "") in wanted]
         if len(picked) != len(wanted):
-            sys.exit(f"record-ids not found: {sorted(wanted - {r.get('filename','').replace('.txt','') for r in picked})}")
+            found = {r.get("filename", "").replace(".txt", "") for r in picked}
+            sys.exit(f"record-ids not found: {sorted(wanted - found)}")
     else:
         picked = pick_samples(rows, args.n_per_stratum, args.seed, strata)
         print("sampled: " + ", ".join(r.get("expected_subclass", "?") for r in picked))

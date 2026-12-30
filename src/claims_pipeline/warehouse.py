@@ -138,7 +138,7 @@ def _git_commit() -> str | None:
     return out.stdout.strip()
 
 
-def build(ws: Workspace, log=print) -> dict:
+def build(ws: Workspace, log=print, memory_limit: str | None = None) -> dict:
     """Rebuild everything from the raw CSVs and return the build record.
 
     Work happens in a temporary database that replaces the previous one only
@@ -148,7 +148,7 @@ def build(ws: Workspace, log=print) -> dict:
     target, staging = ws.database, ws.database.with_suffix(".building.duckdb")
     staging.unlink(missing_ok=True)
     stages, tables = {}, []
-    con = duckdb.connect(str(staging))
+    con = duckdb.connect(str(staging), config={"memory_limit": memory_limit} if memory_limit else {})
     try:
         con.execute("SET enable_progress_bar = false")
         con.execute(f"SET temp_directory = '{ws.data / 'tmp'}'")

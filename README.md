@@ -1,274 +1,140 @@
-<div align="center">
+# Medicare Claims Data Pipeline
 
-# 🏥 claims-data-eda
+[![CI](https://github.com/Exios66/claims-data-eda/actions/workflows/ci.yml/badge.svg)](https://github.com/Exios66/claims-data-eda/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0e6f7a)](LICENSE)
 
-**Full-corpus EDA of the CMS 2008–2010 DE-SynPUF (Sample 1) and production of a
-pipeline-ready `insurance_claim` dataset for the llm-mailroom ecosystem.**
+Eight public CMS files become one checked warehouse of **11,151,319 synthetic Medicare claim events**. All of them
+link to one of **116,352 beneficiaries**. Any row can be followed back to its line in a checksummed source file.
 
-Every Medicare claim event rendered as a plain-text **EOB document** with
-ground-truth extraction fields aligned to the mailroom's
-`InsuranceClaimExtraction` schema.
+[Report site](https://exios66.github.io/claims-data-eda/) ·
+[Quality report](reports/quality.md) ·
+[Lineage](reports/lineage.md) ·
+[Findings](reports/findings.md) ·
+[Data dictionary](docs/DATA_DICTIONARY.md)
 
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/pytest-30%2F30_passing-brightgreen?logo=githubactions&logoColor=white)](tests/test_pipeline.py)
-[![Status](https://img.shields.io/badge/status-production-success)](reports/eda/final_report.md)
-[![Last Commit](https://img.shields.io/github/last-commit/Exios66/claims-data-eda?logo=github&label=updated)](https://github.com/Exios66/claims-data-eda/commits/main)
-[![Repo Size](https://img.shields.io/github/repo-size/Exios66/claims-data-eda?logo=github)](https://github.com/Exios66/claims-data-eda)
+## Results
 
-[![Corpus](https://img.shields.io/badge/corpus-11.15M_claim_events-2563eb)](reports/eda/report.md)
-[![Beneficiaries](https://img.shields.io/badge/beneficiaries-116%2C352-059669)](reports/eda/report.md)
-[![🤗 Dataset](https://img.shields.io/badge/%F0%9F%A4%97_Dataset-cms--desynpuf--insurance--claims-fbe425?logo=huggingface&logoColor=black)](https://huggingface.co/datasets/Lucius-Morningstar/cms-desynpuf-insurance-claims)
-[![License](https://img.shields.io/badge/license-CMS_Public_Use-lightgrey)](#-provenance--license)
-[![Sibling Node](https://img.shields.io/badge/sibling-Enron--Evaluation--Environment-8b5cf6)](https://github.com/Exios66/Enron-Evaluation-Environment)
+| | |
+| --- | --- |
+| **Linkage** | 11,151,319 claim events, 0 without a matching beneficiary |
+| **Quality** | 30 checks: 22 clean, 8 known source defects held within recorded limits, 0 failing |
+| **Reconciliation** | Every raw row is accounted for, and dollars match the source to the cent for all four claim types |
+| **Accuracy** | State, race and chronic-condition rates match the CMS codebook for all 89 published figures checked |
+| **Speed** | Full rebuild with checks and reports in 106 seconds, down from 838 |
 
-<img src="reports/eda/figures/01_corpus_overview.png" alt="Corpus overview — 11.15M claim events across inpatient, outpatient, carrier and PDE" width="720"/>
+## How it works
 
-</div>
+```mermaid
+flowchart LR
+    cms[("8 CMS archives")] -->|SHA-256| raw["Raw layer<br/>text, file and line number"]
+    raw -->|schema contract| models["6 SQL models"]
+    models --> checks{"30 quality<br/>checks"}
+    checks -->|any failure| stop["Stop"]
+    checks -->|pass| parquet["Parquet tables"]
+    checks -->|pass| reports["Reports and site"]
+    checks -->|pass| docs["400 evaluation<br/>documents"]
+    docs --> capstone["Digital Mailroom<br/>capstone"]
+```
 
----
+- **Contracts first.** Source checksums, row counts and column names are
+  [committed](src/claims_pipeline/contracts/). A changed file stops the run before it is loaded.
+- **Text first, types second.** Values land exactly as published. One that fails to parse shows up as a failed check
+  and is never silently dropped.
+- **Defects are recorded, not hidden.** Each known problem in the source has a measured rate, a limit and a reason in
+  [`checks.toml`](src/claims_pipeline/contracts/checks.toml). If it grows, the build stops.
+- **Everything traces back.** `claims-pipeline trace` prints the source line behind any claim.
 
-## 📊 Corpus at a Glance
+```console
+$ claims-pipeline trace carrier:887543388334483
+```
 
-| File type | Events | Unique IDs | Σ paid | p50 | p99 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 🏨 Inpatient | 66,773 | 66,705 | $639M | $7.0K | $57.0K |
-| 🏥 Outpatient | 790,790 | 779,815 | $225M | $80 | $3.3K |
-| 🩺 Carrier (physician) | 4,741,335 | 4,741,335 | $415M | $60 | $660 |
-| 💊 PDE (drug fills) | 5,552,421 | 5,552,421 | $341M | $20 | $570 |
-| **Total** | **11,151,319** | 11,140,276 | **~$1.62B** | — | — |
+## Try it
 
-plus **116,352 beneficiaries** merged across three yearly Beneficiary Summary
-files — with **perfect linkage** (zero orphan events across all 11.15M rows).
-
-> **Provenance note.** Five archives download live from CMS; **three are no
-> longer hosted by cms.gov** (2010 Beneficiary Summary, Carrier Claims A/B,
-> Prescription Drug Events) and were recovered from Internet Archive Wayback
-> Machine captures — every ZIP is sha256-manifested in
-> `data/raw/MANIFEST.json`.
-
-## 🌐 Governed Repository Ecosystem
-
-This repo is the **insurance-claims data-production node** of a governed
-evaluation family under [@Exios66](https://github.com/Exios66). Artifacts flow
-downstream; nothing flows back without a versioned handoff.
-
-| Repository | Role | Coupling |
-| --- | --- | --- |
-| [`llm-mailroom`](https://github.com/Exios66/llm-mailroom) | Multi-agent legal-document intake pipeline; owns the doc-class taxonomy incl. **`insurance_claim`** (`InsuranceClaimExtraction` + `insurance_claims_specialist`) this repo renders GT against | ⬆️ Upstream taxonomy governor |
-| **claims-data-eda** (this repo) | Full-corpus EDA + rendered-EOB dataset production for CMS DE-SynPUF Sample 1 | — |
-| [`llm-entity-extraction`](https://github.com/Exios66/llm-entity-extraction) | Training/eval environment consuming streamer-dump JSONLs via `build_docclass_merged.py` — Enron feeds `correspondence`, this repo feeds `insurance_claim` | ⬇️ Direct downstream consumer |
-| [`Enron-Evaluation-Environment`](https://github.com/Exios66/Enron-Evaluation-Environment) | Sibling **correspondence** data-production node (CMU Enron corpus); structural template for this repo | ↔️ Sibling node |
-| [`atticus-investigation`](https://github.com/Exios66/atticus-investigation) | LegalBench prompt-engineering eval pipeline (OpenRouter × Braintrust) | ↔️ Adjacent eval environment |
-
-Handoff contract & wiring commands: [`reports/pipeline/README.md`](reports/pipeline/README.md).
-
-## 🔍 Headline Findings
-
-<table>
-<tr><td width="50%">
-
-### Heavy-tailed costs
-
-Inpatient payments span **$3K (p10) → $57K (p99)**. Sampling must bucket on
-**log-cost** or the tail vanishes from eval sets — the stratified sampler
-enforces a **≥15% high-cost floor** per claim type.
-
-</td><td width="50%">
-
-### Concentration everywhere
-
-Top 1% of carrier providers bill **23.9%** of physician lines; top 20% of
-patients generate **42.4%** of all events. Provider NPIs are strong,
-skewed entity-extraction targets.
-
-</td></tr>
-<tr><td width="50%">
-
-### Stationary synthetics
-
-Demographics, chronic-condition prevalence (ischemic heart disease **36%**,
-diabetes **28%**, heart failure **25%**) and monthly volumes barely move across
-2008–2010 — the fingerprint of template-driven generation.
-
-</td><td width="50%">
-
-### Clean GT anchors — with caveats
-
-Empty-diagnosis rates **≤0.7%**; every event joins its beneficiary record.
-But SynPUF contains only **adjudicated-paid** claims → no denial ground truth
-exists, and procedure slots mix true ICD-9 procedures with diagnosis codes
-(generator artifact, flagged in the report).
-
-</td></tr>
-</table>
-
-<p align="center">
-  <img src="reports/eda/figures/06_cost_distributions.png" alt="Per-event payment distributions" width="49%"/>
-  <img src="reports/eda/figures/10_provider_concentration.png" alt="Carrier provider concentration Lorenz curve" width="49%"/>
-</p>
-<p align="center">
-  <img src="reports/eda/figures/04_chronic_conditions.png" alt="Chronic condition prevalence" width="49%"/>
-  <img src="reports/eda/figures/05_comorbidity_matrix.png" alt="Comorbidity co-occurrence matrix" width="49%"/>
-</p>
-
-<details>
-<summary><b>🖼️ Full figure gallery (12 charts)</b></summary>
-
-| # | Figure | Insight |
-| --- | --- | --- |
-| 01 | [Corpus overview](reports/eda/figures/01_corpus_overview.png) | Event rows vs unique claim IDs per type |
-| 02 | [Monthly volume](reports/eda/figures/02_monthly_volume.png) | Stationary seasonality; 2010 tapers mid-year |
-| 03 | [Demographics](reports/eda/figures/03_demographics.png) | Age bands, race mix, top states |
-| 04 | [Chronic conditions](reports/eda/figures/04_chronic_conditions.png) | 2008 vs 2010 prevalence — flat |
-| 05 | [Comorbidity matrix](reports/eda/figures/05_comorbidity_matrix.png) | Co-occurrence (% of beneficiaries) |
-| 06 | [Cost distributions](reports/eda/figures/06_cost_distributions.png) | Log-scale payment histograms |
-| 07 | [Top diagnoses](reports/eda/figures/07_top_diagnoses.png) | ICD-9 pareto heads per type |
-| 08 | [Procedures & HCPCS](reports/eda/figures/08_procedures_hcpcs.png) | IP procedures, OP/carrier HCPCS |
-| 09 | [Top NDC drugs](reports/eda/figures/09_top_drugs_ndc.png) | PDE fills per product |
-| 10 | [Provider concentration](reports/eda/figures/10_provider_concentration.png) | Lorenz curve + activity histogram |
-| 11 | [Utilization](reports/eda/figures/11_utilization.png) | Claims-per-beneficiary cohorts + Lorenz |
-| 12 | [Annual reimbursements](reports/eda/figures/12_annual_reimbursements.png) | Part A/B rollups per beneficiary |
-
-</details>
-
-Full analysis: **[`reports/eda/report.md`](reports/eda/report.md)** · condensed: **[`reports/eda/findings.md`](reports/eda/findings.md)**
-
-## 🚀 Quick Start
+Needs Python 3.11 or later.
 
 ```bash
 git clone https://github.com/Exios66/claims-data-eda.git
 cd claims-data-eda
-
-# 1️⃣ Acquire the corpus (8 ZIPs ~356 MB — idempotent, resumable, sha256-manifested)
-python scripts/acquire_synpuf.py
-
-# 2️⃣ Build the unified index (~11.2M claim events → gzipped JSONL, ~700 MB)
-python scripts/build_corpus_index.py
-
-# 3️⃣ Run the full EDA → reports/eda/{report.md,findings.md,corpus_stats.json,figures/}
-python scripts/eda/explore_cms.py
-
-# 4️⃣ Build the pipeline-ready stratified sample → data/cms/pipeline.jsonl
-python scripts/build_pipeline_dump.py --n 400
-
-# 5️⃣ Human review artifact + validation (no corpus data needed for tests)
-python scripts/spot_check.py        # verbatim audit → reports/eda/spot_check.csv
-pytest tests/ -v                    # 30/30 passing
+pip install -e .
+claims-pipeline demo     # every stage on a generated corpus, in seconds, no download
 ```
 
-<details>
-<summary><b>Smoke-test flags</b></summary>
+The full corpus is a 360 MB download and needs about 7 GB of disk. It uses up to 5 GB of memory; add
+`--memory 2GB` to cap it, which is slower and gives the same result:
 
 ```bash
-python scripts/acquire_synpuf.py --dry-run        # probe remote sources
-python scripts/build_corpus_index.py --limit 500  # 500 rows per input file
-python scripts/build_pipeline_dump.py --dry-run   # plan quotas, write nothing
-python scripts/publish_hf_dataset.py --dry-run    # stage + manifest only
+claims-pipeline run
 ```
 
-All data lives under gitignored `data/` (~5 GB raw CSVs, regenerable from the
-kept ZIPs at any time — disk-constrained machines can delete `data/raw/*.csv`
-post-index and `extract()` re-materializes them).
+Then query it:
 
-</details>
-
-## 📁 Repo Layout
-
-```
-claims-data-eda/
-├── AGENTS.md                           ← agent-facing operational guide
-├── scripts/
-│   ├── acquire_synpuf.py               ← download + verify + extract (Wayback-aware)
-│   ├── build_corpus_index.py           ← normalize 8 CSVs → compact gzipped JSONL
-│   ├── render_eob.py                   ← deterministic EOB renderer + GT builder
-│   ├── build_pipeline_dump.py          ← stratified reservoir sample (coverage contract)
-│   ├── spot_check.py                   ← human-review CSV w/ verbatim audit
-│   ├── publish_hf_dataset.py           ← HF Hub publisher (schema guard + VERIFY: GREEN)
-│   └── eda/explore_cms.py              ← full-corpus EDA engine → reports/eda/
-├── reports/
-│   ├── eda/                            ← committed EDA output (12 figures + stats)
-│   └── pipeline/README.md              ← wiring into llm-mailroom / llm-entity-extraction
-└── tests/test_pipeline.py              ← 30 unit tests (normalizers/renderer/GT/dump shape)
+```sql
+-- duckdb data/warehouse.duckdb
+SELECT adjudication_status, count(*) AS claims, sum(payment_amt) AS paid
+FROM fct_claim
+WHERE claim_type = 'carrier'
+GROUP BY ALL;
 ```
 
-## 📦 Pipeline Output Shape
+## What the checks found
 
-`data/cms/pipeline.jsonl` — the flat streamer-dump format consumed by
-[`llm-entity-extraction`](https://github.com/Exios66/llm-entity-extraction)
-eval runners:
+Rebuilding the project around checks exposed mistakes in the first version, now each covered by a regression test:
 
-```jsonc
-{
-  "filename": "carrier:887013386172596.txt",
-  "doc_text": "MEDICARE SUMMARY NOTICE -- PHYSICIAN/SUPPLIER CLAIM (Part B) ...",
-  "prompt": "",
-  "expected": "insurance_claim",
-  "expected_subclass": "carrier",          // inpatient | outpatient | carrier | pde
-  "metadata": {
-    "record_id": "carrier:887013386172596",
-    "diagnosis_codes": ["25000"],
-    "hcpcs_codes": ["99213"],
-    "source_dataset": "cms-de-synpuf-2008-2010-sample1",
-    "ground_truth": {
-      "claim_number": "887013386172596",
-      "policy_number": "942DF76C4B9D257F",
-      "insurer": "CMS Medicare",
-      "insured_party": "MARTIN, DONNA",    // deterministic pseudonym
-      "claim_type": "health",
-      "date_of_loss": "2008-09-23",
-      "claimed_amount": 110.0,
-      "coverage_determination": "approved",
-      "denial_reasons": []
-    }
-  }
-}
-```
+- **Denied claims do exist.** The project used to say this source had none. In fact 471,650 physician service lines
+  carry a denial code, and 18,527 claims were denied outright.
+- **Texas was labelled Utah.** State labels were wrong from SSA code 40 up.
+- **Chronic-condition rates were not flat.** They had been divided by the wrong year's population. Diabetes goes from
+  37.9% to 41.7% to 29.2% across 2008 to 2010.
+- **Diagnosis codes were out of order** on claims with ten or more.
 
-**Stratification**: subtype × service year × log-cost band, allocated by
-observed stratum weight with a **coverage contract** that refuses to emit a
-sample missing any non-empty stratum (exit code 2).
+The checks also flag problems in the CMS files themselves. About a third of procedure-code slots hold something other
+than a procedure code, and a quarter of lines with a denial code still show a payment. See the
+[quality report](reports/quality.md).
 
-## ✅ Verbatim GT Contract
+![Service lines by processing code, with denial codes highlighted](reports/figures/adjudication.png)
 
-Every scalar ground-truth value appears **literally** in the rendered document
-text — so the mailroom's deterministic field scorer + factuality audit can
-verify extraction without fuzzy fallbacks:
+## Performance
 
-- asserted by `render()` at build time,
-- machine-audited in [`reports/eda/spot_check.csv`](reports/eda/spot_check.csv) (**24/24 PASS**),
-- unit-tested in [`tests/test_pipeline.py`](tests/test_pipeline.py) (**30/30**).
+Measured on the same 4-core Linux machine with the full corpus.
 
-## 🤗 Hugging Face
+| | Original scripts | This pipeline |
+| --- | ---: | ---: |
+| Build the queryable data | 544 s | 84 s |
+| Everything, start to finish | 838 s | 106 s |
+| Peak memory | 1.2 GB | 4.4 GB |
+| Output size | 699 MB (JSONL) | 482 MB (Parquet) |
 
-The full dump publishes to
-[**`Lucius-Morningstar/cms-desynpuf-insurance-claims`**](https://huggingface.co/datasets/Lucius-Morningstar/cms-desynpuf-insurance-claims)
-with the family-wide deterministic split (`md5(record_id) % 10 == 0` → test):
+Each figure is one run, without downloading. The new pipeline is faster partly because it uses every core, and it uses
+more memory in exchange. Capped at 2 GB, the build took 125 seconds and produced identical tables. The new run also
+does more: the original had no quality checks.
+
+## Limits
+
+- **The data is synthetic.** CMS preserved the structure of real claims but not the relationships between variables.
+  Nothing here supports a clinical, cost or fairness conclusion.
+- **Only physician claims record a decision.** Inpatient, outpatient and drug files do not say whether a claim was
+  denied.
+- **The evaluation documents are clean generated text.** They do not test scans or handwriting.
+
+## Where it fits
+
+This is the claims data source for [Digital Mailroom](https://github.com/LLM-Mailroom-Services/Digital-Mailroom), a
+master's capstone that measures how reliably language models read business documents. The capstone needs documents
+whose correct answers are known, and this pipeline produces them. [How the dataset is built](docs/DATASET.md).
+
+## Development
 
 ```bash
-export HF_TOKEN=hf_...
-python scripts/publish_hf_dataset.py --dry-run   # stage + manifest only
-python scripts/publish_hf_dataset.py             # upload + sha256 VERIFY: GREEN
+pip install -e . pytest ruff
+pytest
+ruff check .
 ```
 
-## 📜 Provenance & License
+CI runs the tests on Python 3.11 and 3.13, then the whole pipeline on the generated corpus. Design notes are in
+[docs/decisions](docs/decisions/0001-duckdb-warehouse.md).
 
-- **Source**: [CMS 2008–2010 DE-SynPUF](https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-claims-synthetic-public-use-files), Sample 1 — direct download, free, no request.
-- **Synthetic**: CMS states the files have "very limited inferential research
-  utility" — treat everything here as **pipeline evaluation substrate, not
-  epidemiology**. No real PHI exists; beneficiary names are deterministic
-  pseudonyms.
-- **License**: CMS Data Disclaimer / public-use data; no formal data license
-  stated by CMS.
+## License and source
 
----
-
-<div align="center">
-
-**[llm-mailroom](https://github.com/Exios66/llm-mailroom)** ·
-**[llm-entity-extraction](https://github.com/Exios66/llm-entity-extraction)** ·
-**[Enron-Evaluation-Environment](https://github.com/Exios66/Enron-Evaluation-Environment)** ·
-**[atticus-investigation](https://github.com/Exios66/atticus-investigation)**
-
-<sub>Built by the governed evaluation family under <a href="https://github.com/Exios66">@Exios66</a> · 2026</sub>
-
-</div>
+Code is under the [MIT license](LICENSE). The data is the
+[CMS 2008–2010 Data Entrepreneurs' Synthetic Public Use File](https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-claims-synthetic-public-use-files/cms-2008-2010-data-entrepreneurs-synthetic-public-use-file-de-synpuf),
+Sample 1, published by the Centers for Medicare & Medicaid Services. It contains no real patients.

@@ -26,10 +26,10 @@ def do_acquire(ws: Workspace, _args) -> int:
     return 0
 
 
-def do_build(ws: Workspace, _args) -> int:
+def do_build(ws: Workspace, args) -> int:
     print("Build")
     started = time.perf_counter()
-    record = warehouse.build(ws)
+    record = warehouse.build(ws, memory_limit=args.memory)
     # ru_maxrss is kilobytes on Linux and bytes on macOS.
     unit = 1e6 if sys.platform == "darwin" else 1e3
     record["seconds"] = round(time.perf_counter() - started, 1)
@@ -111,18 +111,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     def command(name: str, handler, text: str) -> argparse.ArgumentParser:
         p = sub.add_parser(name, help=text, description=text)
-        p.set_defaults(handler=handler, n=400, seed=42)
+        p.set_defaults(handler=handler, n=400, seed=42, memory=None)
         return p
 
     command("demo", do_demo, "Run every stage on a small made-up corpus, no download").add_argument(
         "--output", type=Path, help="folder to use (default: data/demo)")
-    for name, handler, text in (("run", do_run, "Run every stage on the full CMS corpus"),
-                                ("dataset", do_dataset, "Draw the stratified document sample")):
-        p = command(name, handler, text)
+    run = command("run", do_run, "Run every stage on the full CMS corpus")
+    build = command("build", do_build, "Build the warehouse and Parquet tables")
+    for p in (run, build):
+        p.add_argument("--memory", metavar="LIMIT", help="cap DuckDB's memory, for example 2GB; slower, same result")
+    for p in (run, command("dataset", do_dataset, "Draw the stratified document sample")):
         p.add_argument("--n", type=int, help="documents to sample (default: 400)")
         p.add_argument("--seed", type=int, help="sampling seed (default: 42)")
     command("acquire", do_acquire, "Download the CMS archives and verify their checksums")
-    command("build", do_build, "Build the warehouse and Parquet tables")
     command("check", do_check, "Run the data-quality checks; exit 1 on any failure")
     command("report", do_report, "Write the reports, figures and site")
     p = command("trace", do_trace, "Show the source line behind one claim or fill")
