@@ -27,6 +27,9 @@ run: $(BIN)/claims-pipeline ## Full CMS corpus: downloads 360 MB on the first ru
 
 # The site is served from the gh-pages branch, whose content is the committed
 # reports/ folder. This adds one commit there; the working tree is not touched.
+# The push runs only if the commit was made: pushing an empty name would delete the branch.
 publish-site:
 	git fetch origin gh-pages
-	git push origin $$(git commit-tree HEAD:reports -p FETCH_HEAD -m "Publish reports from $$(git rev-parse --short HEAD)"):refs/heads/gh-pages
+	commit=$$(git commit-tree HEAD:reports -p FETCH_HEAD -m "Publish reports from $$(git rev-parse --short HEAD)") \
+		&& test -n "$$commit" \
+		&& git push origin "$$commit:refs/heads/gh-pages"

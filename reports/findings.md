@@ -19,7 +19,7 @@ Amounts are Medicare payments, except drug fills, which show total drug cost. Pe
 
 ![Claims by month](figures/monthly-volume.png)
 
-The files hold 4,021,205 events in 2008, 4,376,018 in 2009 and 2,742,239 in 2010. Volume climbs through early 2008 and falls away during 2010. That shape belongs to the synthetic sample, so year-on-year change here is not a trend in care.
+The files hold 4,021,205 events in 2008, 4,376,018 in 2009 and 2,742,239 in 2010. Volume falls away during 2010. That shape belongs to the synthetic sample, so year-on-year change here is not a trend in care.
 
 ## Service lines Medicare did not simply allow
 

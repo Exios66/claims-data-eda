@@ -27,10 +27,15 @@ def trace(ws: Workspace, claim_key: str) -> dict:
                 break
         else:
             raise PipelineError(f"No claim or fill with key {claim_key!r}. Keys look like carrier:887733386680966.")
-    record = dict(zip(columns, row, strict=True))
-    source = next(s for s in ws.sources if s.member == record["source_file"])
+        record = dict(zip(columns, row, strict=True))
+        source = next(s for s in ws.sources if s.member == record["source_file"])
+        # Line 1 is the header, so row 0 of the landed table is line 2.
+        loaded = con.execute(
+            f"SELECT * FROM landing.{source.id} WHERE rowid = ?", [record["source_line"] - 2]).fetchone()
     line = _read_line(ws.raw / source.member, record["source_line"])
-    fields = dict(zip(expected_columns(source.table), next(csv.reader([line])), strict=True))
+    values = next(csv.reader([line]), [])
+    # An edited file can have the wrong number of fields; report that as a mismatch, not a crash.
+    fields = dict(zip(expected_columns(source.table), values, strict=False))
     source_id = fields.get("CLM_ID") or fields.get("PDE_ID")
     return {
         "claim_key": claim_key,
@@ -39,7 +44,9 @@ def trace(ws: Workspace, claim_key: str) -> dict:
         "source": {
             "archive": source.archive, "archive_sha256": source.archive_sha256,
             "file": source.member, "line": record["source_line"],
-            "matches": source_id == claim_key.split(":")[1] and fields["DESYNPUF_ID"] == record["bene_id"],
+            # Every field on disk equals what was loaded, and the row is the one asked for.
+            "matches": [v or "" for v in loaded] == values
+            and (source_id, fields.get("DESYNPUF_ID")) == (claim_key.split(":")[1], record["bene_id"]),
             "fields": {k: v for k, v in fields.items() if v},
         },
     }

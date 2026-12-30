@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import re
+from pathlib import Path
 
 import pytest
 
@@ -155,3 +156,52 @@ def test_failed_build_keeps_the_previous_warehouse(tmp_path, monkeypatch):
     assert ws.database.read_bytes() == before
     assert (ws.parquet / "fct_claim.parquet").exists()
     assert not list(ws.data.glob("*.building.duckdb"))
+
+
+@pytest.mark.parametrize("fail_on", ["parquet.building", "build.building.json"])
+def test_failure_while_publishing_restores_every_output(tmp_path, monkeypatch, fail_on):
+    """Regression: the database was replaced first, so a later error left it out of step with the Parquet files."""
+    ws = demo.generate(tmp_path, beneficiaries=10)
+    warehouse.build(ws, log=lambda _: None)
+
+    def outputs():
+        return {p.relative_to(ws.data): p.read_bytes()
+                for p in [ws.database, ws.data / "build.json", *ws.parquet.iterdir()]}
+
+    before, rename = outputs(), Path.rename
+
+    def failing(self, target):
+        if self.name == fail_on:
+            raise OSError("disk full")
+        return rename(self, target)
+
+    monkeypatch.setattr(Path, "rename", failing)
+    with pytest.raises(OSError, match="disk full"):
+        warehouse.build(ws, log=lambda _: None)
+    monkeypatch.undo()
+    assert outputs() == before
+    assert not list(ws.data.glob("*.previous"))
+
+
+def test_folder_name_with_an_apostrophe(tmp_path):
+    ws = demo.generate(tmp_path / "Sam's data", beneficiaries=5)
+    warehouse.build(ws, log=lambda _: None)
+    assert (ws.parquet / "fct_claim.parquet").exists()
+
+
+def test_line_with_only_a_deductible_is_kept(tmp_path):
+    """Regression: a slot with no code, payment or allowed charge was dropped with its deductible."""
+    ws = demo.generate(tmp_path, beneficiaries=20)
+    path = ws.raw / next(s.member for s in ws.sources if s.id == "carrier_a")
+    rows = raw_rows(ws, "carrier_a")
+    row = next(r for r in rows if not r["HCPCS_CD_13"])
+    row["LINE_BENE_PTB_DDCTBL_AMT_13"] = "25.00"
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, rows[0])
+        writer.writeheader()
+        writer.writerows(rows)
+    warehouse.build(ws, log=lambda _: None)
+    with warehouse.connect(ws, read_only=True) as con:
+        kept = con.execute("SELECT CAST(deductible_amt AS VARCHAR) FROM fct_claim_line "
+                           "WHERE claim_key = ? AND line_number = 13", [f"carrier:{row['CLM_ID']}"]).fetchall()
+    assert kept == [("25.00",)]

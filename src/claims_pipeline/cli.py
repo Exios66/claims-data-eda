@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import resource
 import sys
 import time
 from pathlib import Path
@@ -13,6 +12,19 @@ import duckdb
 
 from claims_pipeline import __version__, acquire, dataset, demo, lineage, quality, report, warehouse
 from claims_pipeline.config import PipelineError, Workspace
+
+try:
+    import resource
+except ImportError:  # Windows has no resource module; the pipeline runs without the memory figure.
+    resource = None
+
+
+def _peak_memory_mb() -> int | None:
+    if resource is None:
+        return None
+    # ru_maxrss is kilobytes on Linux and bytes on macOS.
+    unit = 1e6 if sys.platform == "darwin" else 1e3
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / unit)
 
 
 def _write(path: Path, data: dict) -> None:
@@ -30,12 +42,11 @@ def do_build(ws: Workspace, args) -> int:
     print("Build")
     started = time.perf_counter()
     record = warehouse.build(ws, memory_limit=args.memory)
-    # ru_maxrss is kilobytes on Linux and bytes on macOS.
-    unit = 1e6 if sys.platform == "darwin" else 1e3
     record["seconds"] = round(time.perf_counter() - started, 1)
-    record["peak_memory_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / unit)
+    record["peak_memory_mb"] = _peak_memory_mb()
     _write(ws.data / "build.json", record)
-    print(f"  done in {record['seconds']}s, peak memory {record['peak_memory_mb']:,} MB")
+    memory = f"{record['peak_memory_mb']:,} MB" if record["peak_memory_mb"] else "not measured"
+    print(f"  done in {record['seconds']}s, peak memory {memory}")
     return 0
 
 
@@ -90,12 +101,13 @@ def do_trace(ws: Workspace, args) -> int:
     result = lineage.trace(ws, args.claim_key)
     if args.json:
         print(json.dumps(result, indent=2, default=str))
-        return 0
+        return 0 if result["source"]["matches"] else 1
     src = result["source"]
+    verdict = "source line is identical to the row that was loaded" if src["matches"] else "MISMATCH"
     print(f"{result['claim_key']}\n  model     {result['modelled_table']}"
           f"\n  file      {src['file']}, line {src['line']:,}\n  archive   {src['archive']}"
           f"\n  sha256    {src['archive_sha256']}"
-          f"\n  verified  {'source line matches the modelled row' if src['matches'] else 'MISMATCH'}\n\nSource fields")
+          f"\n  verified  {verdict}\n\nSource fields")
     for key, value in src["fields"].items():
         print(f"  {key:<28} {value}")
     return 0 if src["matches"] else 1

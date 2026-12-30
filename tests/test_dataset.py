@@ -8,7 +8,7 @@ import pytest
 
 from claims_pipeline import dataset, lineage
 from claims_pipeline.config import PipelineError
-from claims_pipeline.render import money, pseudonym, render
+from claims_pipeline.render import ground_truth, money, pseudonym, render
 
 CARRIER = {
     "claim_key": "carrier:887", "claim_type": "carrier", "claim_id": "887", "bene_id": "AB12CD34EF56AB78",
@@ -22,6 +22,13 @@ CARRIER = {
          "deductible_amt": 0.0, "adjudication_label": "Non-covered care", "adjudication_category": "denied"},
     ],
 }
+
+
+def test_a_missing_payment_is_not_a_denial():
+    """Regression: a blank amount was read as $0, which invented a denial reason."""
+    lines = [CARRIER["lines"][0], {**CARRIER["lines"][1], "payment_amt": None}]
+    assert ground_truth({**CARRIER, "lines": CARRIER["lines"]})["denial_reasons"] == ["Non-covered care"]
+    assert ground_truth({**CARRIER, "lines": lines})["denial_reasons"] == []
 
 
 @pytest.fixture(scope="module")

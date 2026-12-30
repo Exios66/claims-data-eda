@@ -137,6 +137,7 @@ def generate(root: Path, *, beneficiaries: int = 300, seed: int = 7) -> Workspac
     rows["inpatient"][0]["CLM_PMT_AMT"] = "-500.00"
 
     contract = json.loads((CONTRACTS / "sources.json").read_text(encoding="utf-8"))
+    contract["generated"] = True
     contract["dataset"] = f"Generated demo corpus (seed {seed}); not CMS data"
     raw = root / "data" / "raw"
     raw.mkdir(parents=True, exist_ok=True)

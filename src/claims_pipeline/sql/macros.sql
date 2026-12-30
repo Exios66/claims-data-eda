@@ -3,6 +3,7 @@
 CREATE OR REPLACE MACRO clean(s) AS nullif(trim(s), '');
 CREATE OR REPLACE MACRO ymd(s) AS CAST(try_strptime(clean(s), '%Y%m%d') AS DATE);
 CREATE OR REPLACE MACRO amount(s) AS TRY_CAST(clean(s) AS DECIMAL(12, 2));
+CREATE OR REPLACE MACRO quantity(s) AS TRY_CAST(clean(s) AS DECIMAL(12, 3));
 CREATE OR REPLACE MACRO whole(s) AS TRY_CAST(clean(s) AS INTEGER);
 CREATE OR REPLACE MACRO flag(s) AS CASE clean(s) WHEN '1' THEN TRUE WHEN '2' THEN FALSE END;
 -- Unique non-blank values, first appearance first.

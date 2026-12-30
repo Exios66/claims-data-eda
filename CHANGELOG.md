@@ -23,6 +23,8 @@ Rebuilt as an installable package with one command, `claims-pipeline`.
 - A $0.00 payment on a physician claim was treated as missing.
 - The sampler's coverage check looked at four claim types, not at every stratum.
 - A verified archive was not extracted again after its CSV was deleted.
+- An edited source CSV of the same size was reused. It is now compared with its verified archive.
+- A download that was cut off started again from zero. It now resumes.
 - Documentation said the source has no denied claims. Physician lines do carry denial codes.
 - Documentation said some files survive only in the Internet Archive. All eight are available from CMS.
 

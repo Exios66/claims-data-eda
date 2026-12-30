@@ -102,7 +102,8 @@ def _load_raw(con: duckdb.DuckDBPyConnection, ws: Workspace) -> None:
             )
             # Line 1 is the header, so row 0 is line 2.
             selects.append(
-                f"SELECT '{source.member}' AS source_file, rowid + 2 AS source_line, {year}* FROM landing.{source.id}"
+                f"SELECT {_quote(source.member)} AS source_file, rowid + 2 AS source_line, {year}* "
+                f"FROM landing.{source.id}"
             )
         con.execute(f"CREATE VIEW {table} AS " + " UNION ALL ".join(selects))
 
@@ -138,11 +139,44 @@ def _git_commit() -> str | None:
     return out.stdout.strip()
 
 
+def _quote(text: object) -> str:
+    """A SQL string literal, for the statements DuckDB cannot take parameters in."""
+    return "'" + str(text).replace("'", "''") + "'"
+
+
+def _publish(moves: list[tuple[Path, Path]]) -> None:
+    """Move every new output into place, or put every previous one back."""
+    done = []
+    try:
+        for new, target in moves:
+            previous = target.with_name(target.name + ".previous")
+            if target.exists():
+                _remove(previous)
+                target.rename(previous)
+            done.append((target, previous))
+            new.rename(target)
+    except BaseException:
+        for target, previous in reversed(done):
+            _remove(target)
+            if previous.exists():
+                previous.rename(target)
+        raise
+    for _, previous in done:
+        _remove(previous)
+
+
+def _remove(path: Path) -> None:
+    if path.is_dir():
+        shutil.rmtree(path)
+    else:
+        path.unlink(missing_ok=True)
+
+
 def build(ws: Workspace, log=print, memory_limit: str | None = None) -> dict:
     """Rebuild everything from the raw CSVs and return the build record.
 
-    Work happens in a temporary database that replaces the previous one only
-    after every model succeeds, so a failed build never leaves half a warehouse.
+    Work happens beside the previous build. The database, Parquet files and build
+    record replace it together at the end, so a failed build leaves it as it was.
     """
     ws.data.mkdir(parents=True, exist_ok=True)
     target, staging = ws.database, ws.database.with_suffix(".building.duckdb")
@@ -151,7 +185,7 @@ def build(ws: Workspace, log=print, memory_limit: str | None = None) -> dict:
     con = duckdb.connect(str(staging), config={"memory_limit": memory_limit} if memory_limit else {})
     try:
         con.execute("SET enable_progress_bar = false")
-        con.execute(f"SET temp_directory = '{ws.data / 'tmp'}'")
+        con.execute(f"SET temp_directory = {_quote(ws.data / 'tmp')}")
         started = time.perf_counter()
         _load_references(con, ws)
         _load_raw(con, ws)
@@ -178,7 +212,7 @@ def build(ws: Workspace, log=print, memory_limit: str | None = None) -> dict:
         parquet_new.mkdir()
         for table in tables:
             path = parquet_new / f"{table['name']}.parquet"
-            con.execute(f"COPY {table['name']} TO '{path}' (FORMAT parquet, COMPRESSION zstd)")
+            con.execute(f"COPY {table['name']} TO {_quote(path)} (FORMAT parquet, COMPRESSION zstd)")
             table["parquet_bytes"] = path.stat().st_size
         stages["export_parquet"] = round(time.perf_counter() - started, 1)
         con.execute("CHECKPOINT")
@@ -187,10 +221,6 @@ def build(ws: Workspace, log=print, memory_limit: str | None = None) -> dict:
         staging.unlink(missing_ok=True)
         raise
     con.close()
-    staging.replace(target)
-    shutil.rmtree(ws.parquet, ignore_errors=True)
-    parquet_new.rename(ws.parquet)
-
     record = {
         "pipeline_version": __version__,
         "git_commit": _git_commit(),
@@ -203,7 +233,9 @@ def build(ws: Workspace, log=print, memory_limit: str | None = None) -> dict:
         "tables": tables,
         "stage_seconds": stages,
     }
-    (ws.data / "build.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    record_new = ws.data / "build.building.json"
+    record_new.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    _publish([(staging, target), (parquet_new, ws.parquet), (record_new, ws.data / "build.json")])
     return record
 
 

@@ -54,11 +54,15 @@ def findings(p: dict) -> dict[str, str]:
     diabetes = next(r for r in p["conditions"] if r["label"] == "Diabetes")["pct"]
     ages = {r["label"]: r["people"] for r in p["age_bands"]}
     prov, use, dx = p["providers"], p["utilization"], p["top_diagnoses"]
+    # Reading a trend into the generated demo corpus, or citing CMS for it, would be false.
+    pairs = [(r["pct"][y], r["codebook_pct"][y]) for r in p["conditions"] for y in r["pct"]]
+    matches_cms = all(cms is not None and abs(pct - cms) <= 1 for pct, cms in pairs)
+    tapers = years[2010] < years[2009]
     return {
         "monthly-volume": (
             f"The files hold {years[2008]:,} events in 2008, {years[2009]:,} in 2009 and {years[2010]:,} in 2010. "
-            "Volume climbs through early 2008 and falls away during 2010. That shape belongs to the synthetic sample, "
-            "so year-on-year change here is not a trend in care."),
+            + ("Volume falls away during 2010. " if tapers else "")
+            + "That shape belongs to the synthetic sample, so year-on-year change here is not a trend in care."),
         "adjudication": (
             f"{denied['lines']:,} of {total:,} physician service lines ({_pct(denied['lines'], total)}) carry a denial "
             f"code. {claims.get('denied', 0):,} claims ({_pct(claims.get('denied', 0), carrier, 2)}) were denied "
@@ -69,8 +73,10 @@ def findings(p: dict) -> dict[str, str]:
         "chronic-conditions": (
             f"{top['label']} is the most common condition ({top['pct']['2009']:.1f}% of people in 2009). "
             f"Diabetes goes from {diabetes['2008']:.1f}% in 2008 to {diabetes['2009']:.1f}% in 2009 and "
-            f"{diabetes['2010']:.1f}% in 2010. The yearly rates match the CMS codebook. The 2010 drop "
-            "coincides with thinner claims that year and should not be read as better health."),
+            f"{diabetes['2010']:.1f}% in 2010. "
+            + ("The yearly rates match the CMS codebook. " if matches_cms else "")
+            + ("The 2010 drop coincides with thinner claims that year and should not be read as better health."
+               if tapers and diabetes["2010"] < diabetes["2009"] else "")).strip(),
         "concentration": (
             f"The busiest 20% of {prov['members']:,} provider identifiers account for {prov['top_20_pct']:.1f}% of "
             f"service lines, and the busiest 1% for {prov['top_1_pct']:.1f}%. Among {use['members']:,} people with "
@@ -98,7 +104,7 @@ def quality_markdown(q: dict) -> str:
         f"{s['fail']} failed.**", "",
         "A failed check stops the pipeline. A known issue is a defect in the CMS files themselves: it is measured "
         "on every run and stops the pipeline only if it grows past its limit. Rules and limits live in "
-        "[`checks.toml`](../src/claims_pipeline/contracts/checks.toml).", "",
+        f"[`checks.toml`]({REPO}/blob/main/src/claims_pipeline/contracts/checks.toml).", "",
         "## Results", "",
         _table(["Check", "Dimension", "Rule", "Failing", "Checked", "Rate", "Result"], rows, (3, 4, 5)), "",
         "## Known source issues", "", *(notes or ["None."]), ""])

@@ -8,6 +8,7 @@ import duckdb
 import pytest
 
 from claims_pipeline import quality, warehouse
+from claims_pipeline.config import CONTRACTS, Workspace
 
 CHECKS = {c.id: c for c in quality.load_checks()}
 
@@ -45,7 +46,14 @@ def test_demo_corpus_passes(ws, con):
     ("fills_link_to_beneficiary", "UPDATE fct_drug_fill SET bene_id = 'nobody' WHERE source_line = 2"),
     ("lines_link_to_claim", "UPDATE fct_claim_line SET claim_key = 'none' WHERE source_line = 2"),
     ("parse_dates", "UPDATE landing.carrier_a SET CLM_FROM_DT = '20101332' WHERE rowid = 0"),
-    ("parse_amounts", "UPDATE landing.prescription SET TOT_RX_CST_AMT = 'free' WHERE rowid = 0"),
+    ("parse_numbers", "UPDATE landing.prescription SET TOT_RX_CST_AMT = 'free' WHERE rowid = 0"),
+    ("parse_numbers", "UPDATE landing.prescription SET QTY_DSPNSD_NUM = 'many' WHERE rowid = 0"),
+    ("parse_numbers", "UPDATE landing.prescription SET DAYS_SUPLY_NUM = 'month' WHERE rowid = 0"),
+    ("parse_numbers", "UPDATE landing.carrier_b SET LINE_COINSRNC_AMT_13 = 'x' WHERE rowid = 0"),
+    ("parse_numbers", "UPDATE landing.inpatient SET CLM_UTLZTN_DAY_CNT = 'x' WHERE rowid = 0"),
+    ("parse_numbers", "UPDATE landing.outpatient SET NCH_BENE_PTB_DDCTBL_AMT = 'x' WHERE rowid = 0"),
+    ("parse_numbers", "UPDATE landing.beneficiary_2009 SET SP_CHF = '3' WHERE rowid = 0"),
+    ("parse_numbers", "UPDATE landing.beneficiary_2009 SET BENE_ESRD_IND = 'N' WHERE rowid = 0"),
     ("state_code_known", "UPDATE dim_beneficiary SET state = NULL WHERE source_line = 2"),
     ("sex_and_race_known", "UPDATE dim_beneficiary SET race = NULL WHERE source_line = 2"),
     ("adjudication_code_known", "UPDATE fct_claim_line SET adjudication_category = NULL WHERE source_line = 2"),
@@ -85,3 +93,10 @@ def test_missing_warehouse_says_what_to_do(tmp_path):
 
     with pytest.raises(PipelineError, match="claims-pipeline build"):
         warehouse.connect(Workspace(tmp_path, tmp_path), read_only=True)
+
+
+def test_a_custom_contract_for_real_data_still_runs_the_cms_checks(tmp_path):
+    """Regression: any --contract file was treated as a demo, which silently skipped two checks."""
+    copy = tmp_path / "mirror.json"
+    copy.write_text((CONTRACTS / "sources.json").read_text(encoding="utf-8"), encoding="utf-8")
+    assert not Workspace(tmp_path, tmp_path, contract_path=copy).is_demo

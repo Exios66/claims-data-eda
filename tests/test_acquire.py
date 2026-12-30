@@ -20,8 +20,9 @@ SOURCE = Source("x", "raw_inpatient", "a.zip", "a.csv", 1, len(GOOD), hashlib.sh
 class Server:
     """A stand-in for urlopen that records requests and serves canned bodies."""
 
-    def __init__(self, bodies: dict[str, bytes | Exception], *, ranges: bool = True):
-        self.bodies, self.ranges, self.calls = bodies, ranges, []
+    def __init__(self, bodies: dict[str, bytes | Exception], *, ranges: bool = True,
+                 drop_first_after: int | None = None):
+        self.bodies, self.ranges, self.calls, self.drop = bodies, ranges, [], drop_first_after
 
     def __call__(self, request, timeout):
         body, start = self.bodies[request.full_url], request.get_header("Range")
@@ -29,7 +30,9 @@ class Server:
         if isinstance(body, Exception):
             raise body
         resume = bool(start) and self.ranges
-        response = io.BytesIO(body[int(start[6:-1]):] if resume else body)
+        payload = body[int(start[6:-1]):] if resume else body
+        response = io.BytesIO(payload[:self.drop] if len(self.calls) == 1 else payload)
+        response.headers = {"Content-Length": str(len(payload))}
         response.status = 206 if resume else 200
         return response
 
@@ -55,6 +58,13 @@ def test_wrong_bytes_everywhere_leave_nothing_behind(tmp_path):
 def test_partial_download_resumes_or_restarts(tmp_path, ranges):
     (tmp_path / "a.zip.part").write_bytes(GOOD[:5])
     assert fetch(tmp_path, Server({"http://first": GOOD}, ranges=ranges)) == GOOD
+
+
+def test_dropped_connection_resumes_where_it_stopped(tmp_path):
+    """Regression: a short read ended without an error, failed the checksum and threw the partial file away."""
+    server = Server({"http://first": GOOD}, drop_first_after=9)
+    assert fetch(tmp_path, server) == GOOD
+    assert server.calls == [("http://first", None), ("http://first", "bytes=9-")]
 
 
 def test_committed_contract_is_complete():
@@ -92,4 +102,15 @@ def test_truncated_csv_is_replaced(tmp_path):
     original = path.read_bytes()
     path.write_bytes(original[:50])
     acquire.extract(replace(source), ws.raw / source.archive, ws.raw)
+    assert path.read_bytes() == original
+
+
+def test_edited_csv_of_the_same_size_is_replaced(tmp_path):
+    """Regression: only the size was compared, so an edited digit went into the warehouse unnoticed."""
+    ws = demo.generate(tmp_path, beneficiaries=5)
+    path = ws.raw / ws.sources[0].member
+    original = path.read_bytes()
+    path.write_bytes(original[:-3] + b"9" + original[-2:])
+    assert path.read_bytes() != original
+    acquire.acquire(ws, log=lambda _: None)
     assert path.read_bytes() == original

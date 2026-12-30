@@ -67,7 +67,7 @@ class Workspace:
 
     @property
     def is_demo(self) -> bool:
-        return self.contract_path is not None
+        return self.contract.get("generated", False)
 
     @property
     def sources(self) -> list[Source]:

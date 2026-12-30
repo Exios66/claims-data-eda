@@ -7,6 +7,7 @@ import re
 
 import pytest
 
+from claims_pipeline import cli
 from claims_pipeline.cli import main
 from claims_pipeline.report import FIGURE_TITLES
 
@@ -62,7 +63,46 @@ def test_trace_prints_the_source(demo_run, capsys):
     assert main([*workspace_args(demo_run), "trace", key]) == 0
     out = capsys.readouterr().out
     assert row["metadata"]["source_file"] in out
-    assert "source line matches" in out
+    assert "source line is identical" in out
+
+
+def test_trace_fails_when_the_source_file_was_edited(demo_run, capsys):
+    """Regression: only the IDs were compared, and --json always exited 0."""
+    row = json.loads((demo_run / "data" / "dataset" / "train.jsonl").read_text().splitlines()[0])
+    meta = row["metadata"]
+    path = demo_run / "data" / "raw" / meta["source_file"]
+    original = path.read_bytes()
+    lines = original.split(b"\n")
+    try:
+        for damaged in (lines[meta["source_line"] - 1].rstrip(b"\r") + b"9\r", b"a,b\r", b"\r"):
+            edited = [*lines]
+            edited[meta["source_line"] - 1] = damaged
+            path.write_bytes(b"\n".join(edited))
+            assert main([*workspace_args(demo_run), "trace", meta["record_id"]]) == 1
+            assert main([*workspace_args(demo_run), "trace", "--json", meta["record_id"]]) == 1
+    finally:
+        path.write_bytes(original)
+    capsys.readouterr()
+
+
+def test_demo_reports_make_no_claim_about_cms(demo_run):
+    """Regression: fixed sentences about the CMS codebook and a 2010 drop appeared in reports on generated data."""
+    page = (demo_run / "reports" / "index.html").read_text()
+    assert "match the CMS codebook" not in page
+    assert "2010 drop" not in page
+
+
+def test_report_links_work_from_any_folder(demo_run):
+    text = (demo_run / "reports" / "quality.md").read_text()
+    assert "](../" not in text
+    assert "https://github.com/Exios66/claims-data-eda/blob/main/src/claims_pipeline/contracts/checks.toml" in text
+
+
+def test_build_runs_without_the_resource_module(demo_run, monkeypatch, capsys):
+    """Windows has no resource module."""
+    monkeypatch.setattr(cli, "resource", None)
+    assert main([*workspace_args(demo_run), "build"]) == 0
+    assert "peak memory not measured" in capsys.readouterr().out
 
 
 def test_errors_are_one_clear_line(tmp_path, capsys):

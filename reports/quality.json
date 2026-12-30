@@ -187,12 +187,12 @@
       "note": ""
     },
     {
-      "id": "parse_amounts",
+      "id": "parse_numbers",
       "dimension": "validity",
-      "table": "fct_claim, fct_drug_fill",
-      "rule": "No non-blank source amount was lost in parsing",
+      "table": "all fact tables",
+      "rule": "No non-blank source amount, quantity, count or yes/no flag was lost in parsing",
       "failing": 0,
-      "total": 15390479,
+      "total": 344264237,
       "rate": 0.0,
       "max_rate": 0,
       "status": "pass",

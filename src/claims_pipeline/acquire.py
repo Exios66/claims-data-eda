@@ -7,6 +7,7 @@ import shutil
 import time
 import urllib.request
 import zipfile
+import zlib
 from pathlib import Path
 
 from claims_pipeline.config import PipelineError, Source, Workspace
@@ -30,7 +31,14 @@ def _download(url: str, part: Path, *, opener=urllib.request.urlopen) -> None:
     with opener(urllib.request.Request(url, headers=headers), timeout=120) as response:
         resumed = offset and getattr(response, "status", 200) == 206
         with part.open("ab" if resumed else "wb") as out:
+            start = out.tell()
             shutil.copyfileobj(response, out, CHUNK)
+            received = out.tell() - start
+        # A dropped connection can look like a normal end of file. Raising keeps the
+        # partial file, so the next attempt resumes where this one stopped.
+        expected = response.headers.get("Content-Length")
+        if expected and received < int(expected):
+            raise ConnectionError(f"connection closed after {received:,} of {int(expected):,} bytes")
 
 
 def fetch(source: Source, dest: Path, *, attempts: int = 3, pause: float = 5, opener=urllib.request.urlopen,
@@ -53,16 +61,23 @@ def fetch(source: Source, dest: Path, *, attempts: int = 3, pause: float = 5, op
                 return
             log(f"    checksum mismatch from {url}; discarding")
             part.unlink()
-        part.unlink(missing_ok=True)
     raise PipelineError(f"No mirror returned a valid copy of {source.archive}.")
 
 
+def _crc32(path: Path) -> int:
+    crc = 0
+    with path.open("rb") as fh:
+        while chunk := fh.read(CHUNK):
+            crc = zlib.crc32(chunk, crc)
+    return crc
+
+
 def extract(source: Source, archive: Path, dest: Path) -> None:
-    """Write the one contracted CSV, replacing a missing or truncated copy."""
+    """Write the one contracted CSV, replacing a copy that is missing or differs from the archive."""
     with zipfile.ZipFile(archive) as zf:
         info = zf.getinfo(source.member)
         target = dest / source.member
-        if target.exists() and target.stat().st_size == info.file_size:
+        if target.exists() and target.stat().st_size == info.file_size and _crc32(target) == info.CRC:
             return
         part = target.with_suffix(".csv.part")
         with zf.open(info) as src, part.open("wb") as out:

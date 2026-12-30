@@ -198,7 +198,7 @@ def ground_truth(c: dict) -> dict:
     elif c.get("hcpcs_codes"):
         supporting.append(f"HCPCS detail ({len(c['hcpcs_codes'])} codes)")
     reasons = [line["adjudication_label"] for line in c.get("lines") or []
-               if line["adjudication_category"] == "denied" and not line["payment_amt"]]
+               if line["adjudication_category"] == "denied" and line["payment_amt"] == 0]
     return {
         "claim_number": c["claim_id"],
         "policy_number": c["bene_id"],

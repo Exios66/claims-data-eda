@@ -49,3 +49,6 @@ WHERE hcpcs_code IS NOT NULL
     OR adjudication_code IS NOT NULL
     OR payment_amt <> 0
     OR allowed_amt <> 0
+    OR coinsurance_amt <> 0
+    OR deductible_amt <> 0
+    OR primary_payer_amt <> 0

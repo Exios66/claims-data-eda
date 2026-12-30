@@ -187,22 +187,42 @@ SELECT count(*) FILTER (WHERE ymd(v) IS NULL), count(*) FROM d WHERE clean(v) IS
 """
 
 [[check]]
-id = "parse_amounts"
+id = "parse_numbers"
 dimension = "validity"
-table = "fct_claim, fct_drug_fill"
-rule = "No non-blank source amount was lost in parsing"
+table = "all fact tables"
+rule = "No non-blank source amount, quantity, count or yes/no flag was lost in parsing"
 max_rate = 0
 sql = """
-WITH a AS (
-    SELECT unnest([CLM_PMT_AMT, NCH_PRMRY_PYR_CLM_PD_AMT, NCH_BENE_IP_DDCTBL_AMT,
-                   NCH_BENE_PTA_COINSRNC_LBLTY_AM, NCH_BENE_BLOOD_DDCTBL_LBLTY_AM]) AS v FROM raw_inpatient
-    UNION ALL
-    SELECT unnest([CLM_PMT_AMT, NCH_PRMRY_PYR_CLM_PD_AMT, NCH_BENE_BLOOD_DDCTBL_LBLTY_AM,
-                   NCH_BENE_PTB_DDCTBL_AMT, NCH_BENE_PTB_COINSRNC_AMT]) FROM raw_outpatient
-    UNION ALL
-    SELECT unnest([PTNT_PAY_AMT, TOT_RX_CST_AMT]) FROM raw_prescription
+-- A parsing macro returns NULL for text it cannot read, so filled minus parsed is what was lost.
+WITH filled AS (
+    SELECT list_sum([*COLUMNS(*)]) AS n FROM (SELECT count(clean(COLUMNS('_AMT?$'))) FROM raw_inpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^(SEGMENT|CLM_UTLZTN_DAY_CNT)$'))) FROM raw_inpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('_AMT?$'))) FROM raw_outpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^SEGMENT$'))) FROM raw_outpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^LINE_.*_AMT_\\d+$'))) FROM raw_carrier)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('_AMT$'))) FROM raw_prescription)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^QTY_DSPNSD_NUM$'))) FROM raw_prescription)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^DAYS_SUPLY_NUM$'))) FROM raw_prescription)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^(MEDREIMB|BENRES|PPPYMT)_'))) FROM raw_beneficiary)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('(_TOT_MONS|_MOS_NUM)$'))) FROM raw_beneficiary)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^SP_(ALZHDMTA|CHF|CHRNKIDN|CNCR|COPD|DEPRESSN|DIABETES|ISCHMCHT|OSTEOPRS|RA_OA|STRKETIA)$'))) FROM raw_beneficiary)
+    UNION ALL SELECT count(clean(BENE_ESRD_IND)) FROM raw_beneficiary
+),
+parsed AS (
+    SELECT list_sum([*COLUMNS(*)]) AS n FROM (SELECT count(amount(COLUMNS('_AMT?$'))) FROM raw_inpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(whole(COLUMNS('^(SEGMENT|CLM_UTLZTN_DAY_CNT)$'))) FROM raw_inpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(amount(COLUMNS('_AMT?$'))) FROM raw_outpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(whole(COLUMNS('^SEGMENT$'))) FROM raw_outpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(amount(COLUMNS('^LINE_.*_AMT_\\d+$'))) FROM raw_carrier)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(amount(COLUMNS('_AMT$'))) FROM raw_prescription)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(quantity(COLUMNS('^QTY_DSPNSD_NUM$'))) FROM raw_prescription)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(whole(COLUMNS('^DAYS_SUPLY_NUM$'))) FROM raw_prescription)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(amount(COLUMNS('^(MEDREIMB|BENRES|PPPYMT)_'))) FROM raw_beneficiary)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(whole(COLUMNS('(_TOT_MONS|_MOS_NUM)$'))) FROM raw_beneficiary)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(flag(COLUMNS('^SP_(ALZHDMTA|CHF|CHRNKIDN|CNCR|COPD|DEPRESSN|DIABETES|ISCHMCHT|OSTEOPRS|RA_OA|STRKETIA)$'))) FROM raw_beneficiary)
+    UNION ALL SELECT count_if(clean(BENE_ESRD_IND) IN ('Y', '0')) FROM raw_beneficiary
 )
-SELECT count(*) FILTER (WHERE amount(v) IS NULL), count(*) FROM a WHERE clean(v) IS NOT NULL
+SELECT (SELECT sum(n) FROM filled) - (SELECT sum(n) FROM parsed), (SELECT sum(n) FROM filled)
 """
 
 [[check]]
