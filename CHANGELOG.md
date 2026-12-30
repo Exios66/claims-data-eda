@@ -10,8 +10,8 @@ Rebuilt as an installable package with one command, `claims-pipeline`.
 - 30 data-quality checks that stop the build, with a recorded limit and reason for each known source defect.
 - `claims-pipeline trace`, which shows the source line behind any claim.
 - Line-level adjudication: allowed, denied and secondary-payer lines, and partial or denied claims.
-- A generated corpus, so the tests and CI run the whole pipeline without a download.
-- MIT license, CI, and a workflow that publishes the report site.
+- A generated corpus, so `make check` runs the whole pipeline without a download.
+- MIT license, `make check` as the gate for changes, and `make publish-site` for the report site.
 
 ### Fixed
 - State labels were wrong for SSA codes 40 and up. Texas appeared as Utah.

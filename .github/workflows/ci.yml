@@ -1,9 +1,9 @@
 name: CI
 
+# Manual only: GitHub Actions is not in use for now, and `make check` is the gate.
+# To turn it back on, add `pull_request:` and `push: {branches: [main]}` below.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

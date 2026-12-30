@@ -1,12 +1,9 @@
 name: Publish report
 
 # The site at https://exios66.github.io/claims-data-eda/ is served from the
-# gh-pages branch. This copies the committed reports/ folder there on every
-# change to main, so the site and the repository cannot disagree.
+# gh-pages branch. Manual only while GitHub Actions is not in use;
+# `make publish-site` does the same from a local clone.
 on:
-  push:
-    branches: [main]
-    paths: ["reports/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -21,18 +18,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          ref: gh-pages
-          path: site
       - name: Replace the published site with reports/
         run: |
-          rsync --archive --delete --exclude .git --exclude .nojekyll reports/ site/
-          touch site/.nojekyll
-          cd site
-          git add --all
-          if git diff --cached --quiet; then echo "Already up to date"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --message "Publish reports from ${GITHUB_SHA::7}"
-          git push
+          make publish-site

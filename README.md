@@ -1,6 +1,5 @@
 # Medicare Claims Data Pipeline
 
-[![CI](https://github.com/Exios66/claims-data-eda/actions/workflows/ci.yml/badge.svg)](https://github.com/Exios66/claims-data-eda/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0e6f7a)](LICENSE)
 
 Eight public CMS files become one checked warehouse of **11,151,319 synthetic Medicare claim events**. All of them
@@ -125,12 +124,11 @@ whose correct answers are known, and this pipeline produces them. [How the datas
 ## Development
 
 ```bash
-pip install -e . pytest ruff
-pytest
-ruff check .
+make check
 ```
 
-CI runs the tests on Python 3.11 and 3.13, then the whole pipeline on the generated corpus. Design notes are in
+This creates a virtual environment, then runs the linter, the tests and the whole pipeline on the generated corpus. It
+needs no CMS download and is the gate for every change. Design notes are in
 [docs/decisions](docs/decisions/0001-duckdb-warehouse.md).
 
 ## License and source
