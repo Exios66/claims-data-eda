@@ -1,0 +1,31 @@
+name: Publish report
+
+# The site at https://exios66.github.io/claims-data-eda/ is served from the
+# gh-pages branch. Manual only while GitHub Actions is not in use;
+# `make publish-site` does the same from a local clone.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace the published site with reports/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          make publish-site
+      # A push made with the workflow's own token does not start a Pages build.
+      - name: Ask Pages to rebuild
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}

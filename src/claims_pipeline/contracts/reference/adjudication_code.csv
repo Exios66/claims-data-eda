@@ -1,0 +1,48 @@
+code,label,category
+A,Allowed,allowed
+B,Benefits exhausted,denied
+C,Non-covered care,denied
+D,Denied,denied
+N,Medically unnecessary,denied
+P,Physician ownership denial,denied
+I,Invalid data,administrative
+L,CLIA,administrative
+M,Duplicate line item,administrative
+O,Other,administrative
+R,Reprocessed adjustment,administrative
+Z,"Bundled test, no payment",administrative
+S,Secondary payer,secondary_payer
+G,Medicare secondary payer: secondary claims investigation,secondary_payer
+H,Medicare secondary payer: self reports,secondary_payer
+J,Medicare secondary payer: 411.25,secondary_payer
+K,Medicare secondary payer: insurer voluntary reporting,secondary_payer
+Q,Medicare secondary payer: voluntary agreement,secondary_payer
+T,Medicare secondary payer: IEQ contractor,secondary_payer
+U,Medicare secondary payer: HMO rate cell adjustment,secondary_payer
+V,Medicare secondary payer: litigation settlement,secondary_payer
+X,Medicare secondary payer: generic,secondary_payer
+Y,Medicare secondary payer: IRS/SSA data match,secondary_payer
+!,Medicare secondary payer: COB contractor,secondary_payer
+@,Medicare secondary payer: BC/BS voluntary agreements,secondary_payer
+#,Medicare secondary payer: Office of Personnel Management,secondary_payer
+$,Medicare secondary payer: workers' compensation data match,secondary_payer
+*,Medicare secondary payer: workers' compensation insurer agreements,secondary_payer
+(,Medicare secondary payer: liability insurer agreements,secondary_payer
+),Medicare secondary payer: no-fault insurer agreements,secondary_payer
++,Medicare secondary payer: pharmacy benefit manager agreement,secondary_payer
+<,Medicare secondary payer: MIR group health plan,secondary_payer
+>,Medicare secondary payer: MIR non-group health plan,secondary_payer
+%,"Medicare secondary payer: recovery audit, California",secondary_payer
+&,"Medicare secondary payer: recovery audit, Florida",secondary_payer
+00,Medicare secondary payer: COB contractor,secondary_payer
+12,Medicare secondary payer: BC/BS voluntary agreements,secondary_payer
+13,Medicare secondary payer: Office of Personnel Management,secondary_payer
+14,Medicare secondary payer: workers' compensation data match,secondary_payer
+15,Medicare secondary payer: workers' compensation insurer agreements,secondary_payer
+16,Medicare secondary payer: liability insurer agreements,secondary_payer
+17,Medicare secondary payer: no-fault insurer agreements,secondary_payer
+18,Medicare secondary payer: pharmacy benefit manager agreement,secondary_payer
+21,Medicare secondary payer: MIR group health plan,secondary_payer
+22,Medicare secondary payer: MIR non-group health plan,secondary_payer
+25,"Medicare secondary payer: recovery audit, California",secondary_payer
+26,"Medicare secondary payer: recovery audit, Florida",secondary_payer

@@ -1,29 +1,56 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
 [project]
 name = "claims-data-eda"
-version = "0.1.0"
-description = "Full-corpus EDA of the CMS 2008-2010 DE-SynPUF (Medicare claims) and production of a pipeline-ready insurance_claim dataset for the llm-mailroom ecosystem."
-requires-python = ">=3.10"
+dynamic = ["version"]
+description = "A tested, traceable pipeline over 11.15M synthetic Medicare claim events (CMS DE-SynPUF Sample 1)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
 dependencies = [
-    "pandas>=2.0",
-    "numpy>=1.24",
-    "matplotlib>=3.7",
+    "duckdb>=1.4",
+    "matplotlib>=3.8",
 ]
 
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.0",
-    "huggingface_hub>=0.30",
-]
+[project.scripts]
+claims-pipeline = "claims_pipeline.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Exios66/claims-data-eda"
+Report = "https://exios66.github.io/claims-data-eda/"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.12"]
+
+[tool.hatch.version]
+path = "src/claims_pipeline/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/claims_pipeline"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
 
 [tool.ruff]
-line-length = 110
-target-version = "py310"
+line-length = 120
+target-version = "py311"
 
-# Monorepo: scripts/tests only, no build backend — resolve deps in the shared
-# workspace venv without building/installing a distribution.
-[tool.uv]
-package = false
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF", "S"]
+ignore = [
+    "S608",   # table names in SQL strings come from this package, never from input
+    "SIM905", # word lists read better split from one string
+    "RUF001", # typographic characters in prose are intended
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+"scripts/render_samples.py" = ["S311"]
+"src/claims_pipeline/report.py" = ["S101"]
+"src/claims_pipeline/demo.py" = ["S311"]      # seeded randomness is the point: it makes fake data
+"src/claims_pipeline/acquire.py" = ["S310"]   # URLs come from the committed contract
+"src/claims_pipeline/warehouse.py" = ["S607"] # finds git on PATH to record the commit

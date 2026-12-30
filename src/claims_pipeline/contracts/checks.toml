@@ -1,0 +1,407 @@
+# Data-quality checks. Each query returns one row: (failing, total).
+#
+# max_rate is the largest failing share the build accepts. 0 means the rule is
+# absolute and any failure stops the pipeline. A check with a non-zero ceiling
+# documents a known defect in the CMS source: it is reported on every run and
+# only stops the build if it gets worse than the recorded level.
+#
+# scope = "cms" marks checks that compare with published CMS figures; they are
+# skipped for the generated demo corpus.
+
+# ---------------------------------------------------------------- completeness
+
+[[check]]
+id = "source_row_counts"
+dimension = "completeness"
+table = "raw_*"
+rule = "Every source file loaded exactly the number of rows in the contract"
+max_rate = 0
+sql = """
+WITH loaded AS (
+    SELECT source_file, count(*) AS n FROM raw_beneficiary GROUP BY ALL
+    UNION ALL SELECT source_file, count(*) FROM raw_inpatient GROUP BY ALL
+    UNION ALL SELECT source_file, count(*) FROM raw_outpatient GROUP BY ALL
+    UNION ALL SELECT source_file, count(*) FROM raw_carrier GROUP BY ALL
+    UNION ALL SELECT source_file, count(*) FROM raw_prescription GROUP BY ALL
+)
+SELECT count(*) FILTER (WHERE n IS DISTINCT FROM contract_rows), count(*)
+FROM ref_source LEFT JOIN loaded USING (source_file)
+"""
+
+[[check]]
+id = "events_survive_modelling"
+dimension = "completeness"
+table = "fct_claim, fct_drug_fill"
+rule = "Raw claim and fill rows equal modelled rows: nothing dropped, nothing fanned out"
+max_rate = 0
+sql = """
+WITH raw AS (
+    SELECT (SELECT count(*) FROM raw_inpatient) + (SELECT count(*) FROM raw_outpatient)
+         + (SELECT count(*) FROM raw_carrier) + (SELECT count(*) FROM raw_prescription) AS n
+), modelled AS (
+    SELECT (SELECT count(*) FROM fct_claim) + (SELECT count(*) FROM fct_drug_fill) AS n
+)
+SELECT abs(raw.n - modelled.n), raw.n FROM raw, modelled
+"""
+
+[[check]]
+id = "claim_required_fields"
+dimension = "completeness"
+table = "fct_claim"
+rule = "Beneficiary and payment are always present"
+max_rate = 0
+sql = "SELECT count(*) FILTER (WHERE bene_id IS NULL OR payment_amt IS NULL), count(*) FROM fct_claim"
+
+[[check]]
+id = "claim_dates_present"
+dimension = "completeness"
+table = "fct_claim"
+rule = "Claims have both a start and an end date"
+max_rate = 0.00210
+note = "Some hospital inpatient and outpatient records arrive with both dates blank. They keep their payments in the totals and are left out of anything dated, including the evaluation dataset."
+sql = "SELECT count(*) FILTER (WHERE from_date IS NULL OR thru_date IS NULL), count(*) FROM fct_claim"
+
+[[check]]
+id = "fill_required_fields"
+dimension = "completeness"
+table = "fct_drug_fill"
+rule = "Beneficiary, service date, drug and cost are always present"
+max_rate = 0
+sql = """
+SELECT count(*) FILTER (WHERE bene_id IS NULL OR service_date IS NULL OR ndc IS NULL OR total_cost_amt IS NULL), count(*)
+FROM fct_drug_fill
+"""
+
+[[check]]
+id = "claim_has_principal_diagnosis"
+dimension = "completeness"
+table = "fct_claim_code"
+rule = "Claims carry a principal diagnosis (slot 1)"
+max_rate = 0.00110
+note = "A few claims leave the first diagnosis slot empty. Later slots keep their original positions, so a secondary code is never promoted to principal."
+sql = """
+SELECT count(*) FILTER (WHERE d.claim_key IS NULL), count(*)
+FROM fct_claim AS c
+LEFT JOIN fct_claim_code AS d ON d.claim_key = c.claim_key AND d.code_type = 'diagnosis' AND d.position = 1
+"""
+
+# ------------------------------------------------------------------ uniqueness
+
+[[check]]
+id = "beneficiary_unique"
+dimension = "uniqueness"
+table = "dim_beneficiary"
+rule = "One row per beneficiary"
+max_rate = 0
+sql = "SELECT count(*) - count(DISTINCT bene_id), count(*) FROM dim_beneficiary"
+
+[[check]]
+id = "beneficiary_year_unique"
+dimension = "uniqueness"
+table = "fct_beneficiary_year"
+rule = "One row per beneficiary and year"
+max_rate = 0
+sql = "SELECT count(*) - count(DISTINCT (bene_id, summary_year)), count(*) FROM fct_beneficiary_year"
+
+[[check]]
+id = "claim_unique"
+dimension = "uniqueness"
+table = "fct_claim"
+rule = "claim_key identifies one claim or bill segment"
+max_rate = 0
+sql = "SELECT count(*) - count(DISTINCT claim_key), count(*) FROM fct_claim"
+
+[[check]]
+id = "fill_unique"
+dimension = "uniqueness"
+table = "fct_drug_fill"
+rule = "claim_key identifies one drug fill"
+max_rate = 0
+sql = "SELECT count(*) - count(DISTINCT claim_key), count(*) FROM fct_drug_fill"
+
+# ------------------------------------------------------- referential integrity
+
+[[check]]
+id = "claims_link_to_beneficiary"
+dimension = "integrity"
+table = "fct_claim"
+rule = "Every claim belongs to a known beneficiary"
+max_rate = 0
+sql = """
+SELECT count(*) FILTER (WHERE b.bene_id IS NULL), count(*)
+FROM fct_claim AS c LEFT JOIN dim_beneficiary AS b USING (bene_id)
+"""
+
+[[check]]
+id = "fills_link_to_beneficiary"
+dimension = "integrity"
+table = "fct_drug_fill"
+rule = "Every drug fill belongs to a known beneficiary"
+max_rate = 0
+sql = """
+SELECT count(*) FILTER (WHERE b.bene_id IS NULL), count(*)
+FROM fct_drug_fill AS f LEFT JOIN dim_beneficiary AS b USING (bene_id)
+"""
+
+[[check]]
+id = "lines_link_to_claim"
+dimension = "integrity"
+table = "fct_claim_line"
+rule = "Every service line belongs to a claim"
+max_rate = 0
+sql = """
+SELECT count(*) FILTER (WHERE c.claim_key IS NULL), count(*)
+FROM fct_claim_line AS l LEFT JOIN fct_claim AS c USING (claim_key)
+"""
+
+[[check]]
+id = "service_year_has_summary"
+dimension = "integrity"
+table = "fct_claim"
+rule = "The beneficiary has a yearly summary for the claim's service year (2008-2010)"
+max_rate = 0
+sql = """
+SELECT count(*) FILTER (WHERE y.bene_id IS NULL), count(*)
+FROM fct_claim AS c
+LEFT JOIN fct_beneficiary_year AS y ON y.bene_id = c.bene_id AND y.summary_year = c.service_year
+WHERE c.service_year BETWEEN 2008 AND 2010
+"""
+
+# -------------------------------------------------------------------- validity
+
+[[check]]
+id = "parse_dates"
+dimension = "validity"
+table = "fct_claim, fct_drug_fill, dim_beneficiary"
+rule = "No non-blank source date was lost in parsing"
+max_rate = 0
+sql = """
+WITH d AS (
+    SELECT unnest([CLM_FROM_DT, CLM_THRU_DT, CLM_ADMSN_DT, NCH_BENE_DSCHRG_DT]) AS v FROM raw_inpatient
+    UNION ALL SELECT unnest([CLM_FROM_DT, CLM_THRU_DT]) FROM raw_outpatient
+    UNION ALL SELECT unnest([CLM_FROM_DT, CLM_THRU_DT]) FROM raw_carrier
+    UNION ALL SELECT SRVC_DT FROM raw_prescription
+    UNION ALL SELECT unnest([BENE_BIRTH_DT, BENE_DEATH_DT]) FROM raw_beneficiary
+)
+SELECT count(*) FILTER (WHERE ymd(v) IS NULL), count(*) FROM d WHERE clean(v) IS NOT NULL
+"""
+
+[[check]]
+id = "parse_numbers"
+dimension = "validity"
+table = "all fact tables"
+rule = "No non-blank source amount, quantity, count or yes/no flag was lost in parsing"
+max_rate = 0
+sql = """
+-- A parsing macro returns NULL for text it cannot read, so filled minus parsed is what was lost.
+WITH filled AS (
+    SELECT list_sum([*COLUMNS(*)]) AS n FROM (SELECT count(clean(COLUMNS('_AMT?$'))) FROM raw_inpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^(SEGMENT|CLM_UTLZTN_DAY_CNT)$'))) FROM raw_inpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('_AMT?$'))) FROM raw_outpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^SEGMENT$'))) FROM raw_outpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^LINE_.*_AMT_\\d+$'))) FROM raw_carrier)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('_AMT$'))) FROM raw_prescription)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^QTY_DSPNSD_NUM$'))) FROM raw_prescription)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^DAYS_SUPLY_NUM$'))) FROM raw_prescription)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^(MEDREIMB|BENRES|PPPYMT)_'))) FROM raw_beneficiary)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('(_TOT_MONS|_MOS_NUM)$'))) FROM raw_beneficiary)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(clean(COLUMNS('^SP_(ALZHDMTA|CHF|CHRNKIDN|CNCR|COPD|DEPRESSN|DIABETES|ISCHMCHT|OSTEOPRS|RA_OA|STRKETIA)$'))) FROM raw_beneficiary)
+    UNION ALL SELECT count(clean(BENE_ESRD_IND)) FROM raw_beneficiary
+),
+parsed AS (
+    SELECT list_sum([*COLUMNS(*)]) AS n FROM (SELECT count(amount(COLUMNS('_AMT?$'))) FROM raw_inpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(whole(COLUMNS('^(SEGMENT|CLM_UTLZTN_DAY_CNT)$'))) FROM raw_inpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(amount(COLUMNS('_AMT?$'))) FROM raw_outpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(whole(COLUMNS('^SEGMENT$'))) FROM raw_outpatient)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(amount(COLUMNS('^LINE_.*_AMT_\\d+$'))) FROM raw_carrier)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(amount(COLUMNS('_AMT$'))) FROM raw_prescription)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(quantity(COLUMNS('^QTY_DSPNSD_NUM$'))) FROM raw_prescription)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(whole(COLUMNS('^DAYS_SUPLY_NUM$'))) FROM raw_prescription)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(amount(COLUMNS('^(MEDREIMB|BENRES|PPPYMT)_'))) FROM raw_beneficiary)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(whole(COLUMNS('(_TOT_MONS|_MOS_NUM)$'))) FROM raw_beneficiary)
+    UNION ALL SELECT list_sum([*COLUMNS(*)]) FROM (SELECT count(flag(COLUMNS('^SP_(ALZHDMTA|CHF|CHRNKIDN|CNCR|COPD|DEPRESSN|DIABETES|ISCHMCHT|OSTEOPRS|RA_OA|STRKETIA)$'))) FROM raw_beneficiary)
+    UNION ALL SELECT count_if(clean(BENE_ESRD_IND) IN ('Y', '0')) FROM raw_beneficiary
+)
+SELECT (SELECT sum(n) FROM filled) - (SELECT sum(n) FROM parsed), (SELECT sum(n) FROM filled)
+"""
+
+[[check]]
+id = "state_code_known"
+dimension = "validity"
+table = "dim_beneficiary"
+rule = "State code is in the CMS codebook"
+max_rate = 0
+sql = "SELECT count(*) FILTER (WHERE state IS NULL), count(*) FROM dim_beneficiary"
+
+[[check]]
+id = "sex_and_race_known"
+dimension = "validity"
+table = "dim_beneficiary"
+rule = "Sex and race codes are in the CMS codebook"
+max_rate = 0
+sql = "SELECT count(*) FILTER (WHERE sex IS NULL OR race IS NULL), count(*) FROM dim_beneficiary"
+
+[[check]]
+id = "adjudication_code_known"
+dimension = "validity"
+table = "fct_claim_line"
+rule = "Line processing code is present and in the CMS code table"
+max_rate = 0.00010
+note = "Six codes (0, 1, 2, =, E, F) are not in the CMS code table. Their lines are kept with no category and never count as denied."
+sql = "SELECT count(*) FILTER (WHERE adjudication_category IS NULL), count(*) FROM fct_claim_line"
+
+[[check]]
+id = "npi_format"
+dimension = "validity"
+table = "fct_claim_line"
+rule = "Provider NPI, when present, has ten digits"
+max_rate = 0
+sql = """
+SELECT count(*) FILTER (WHERE NOT regexp_full_match(provider_npi, '\\d{10}')), count(*)
+FROM fct_claim_line WHERE provider_npi IS NOT NULL
+"""
+
+[[check]]
+id = "ndc_format"
+dimension = "validity"
+table = "fct_drug_fill"
+rule = "Drug code has the 11-digit NDC form"
+max_rate = 0.00001
+note = "23 fills use the word OTHER in place of a drug code."
+sql = "SELECT count(*) FILTER (WHERE NOT regexp_full_match(ndc, '\\d{11}')), count(*) FROM fct_drug_fill"
+
+[[check]]
+id = "procedure_code_format"
+dimension = "validity"
+table = "fct_claim_code"
+rule = "Procedure slots hold ICD-9 procedure codes (two to four digits, never five)"
+max_rate = 0.32000
+note = "Procedure slots often hold five-digit diagnosis codes, such as those for hypertension or diabetes. Codes are kept as published; do not use this field for procedure analysis."
+sql = """
+SELECT count(*) FILTER (WHERE NOT regexp_full_match(code, '\\d{2,4}')), count(*)
+FROM fct_claim_code WHERE code_type = 'procedure'
+"""
+
+# ----------------------------------------------------------------- consistency
+
+[[check]]
+id = "payments_reconcile"
+dimension = "consistency"
+table = "fct_claim, fct_drug_fill"
+rule = "Modelled dollars equal the raw files' dollars, by claim type"
+max_rate = 0
+sql = """
+WITH raw AS (
+    SELECT 'inpatient' AS t, sum(CAST(CLM_PMT_AMT AS DECIMAL(18, 2))) AS amt FROM raw_inpatient
+    UNION ALL SELECT 'outpatient', sum(CAST(CLM_PMT_AMT AS DECIMAL(18, 2))) FROM raw_outpatient
+    UNION ALL SELECT 'pde', sum(CAST(TOT_RX_CST_AMT AS DECIMAL(18, 2))) FROM raw_prescription
+    UNION ALL SELECT 'carrier', sum(CAST(v AS DECIMAL(18, 2)))
+        FROM (SELECT unnest([*COLUMNS('^LINE_NCH_PMT_AMT_\\d+$')]) AS v FROM raw_carrier)
+), modelled AS (
+    SELECT claim_type AS t, sum(payment_amt) AS amt FROM fct_claim GROUP BY claim_type
+    UNION ALL SELECT 'pde', sum(total_cost_amt) FROM fct_drug_fill
+)
+SELECT count(*) FILTER (WHERE raw.amt IS DISTINCT FROM modelled.amt), count(*) FROM raw LEFT JOIN modelled USING (t)
+"""
+
+[[check]]
+id = "dates_in_order"
+dimension = "consistency"
+table = "fct_claim"
+rule = "A claim does not end before it starts"
+max_rate = 0
+sql = "SELECT count(*) FILTER (WHERE thru_date < from_date), count(*) FROM fct_claim"
+
+[[check]]
+id = "denied_lines_unpaid"
+dimension = "consistency"
+table = "fct_claim_line"
+rule = "A line coded as denied has no Medicare payment"
+max_rate = 0.26000
+note = "The two fields do not always agree in these synthetic files. A line counts as denied only when it has a denial code and no payment."
+sql = """
+SELECT count(*) FILTER (WHERE payment_amt > 0), count(*)
+FROM fct_claim_line WHERE adjudication_category = 'denied'
+"""
+
+[[check]]
+id = "no_service_after_death"
+dimension = "consistency"
+table = "fct_claim, fct_drug_fill"
+rule = "No service starts after the month the beneficiary died"
+max_rate = 0
+sql = """
+WITH e AS (
+    SELECT bene_id, from_date AS d FROM fct_claim
+    UNION ALL SELECT bene_id, service_date FROM fct_drug_fill
+)
+SELECT count(*) FILTER (WHERE d > last_day(death_date)), count(*)
+FROM e INNER JOIN dim_beneficiary USING (bene_id)
+"""
+
+[[check]]
+id = "payment_not_negative"
+dimension = "consistency"
+table = "fct_claim"
+rule = "Payment is zero or more"
+max_rate = 0.00050
+note = "Small negative payments on inpatient and outpatient claims. They are kept, because removing them would break reconciliation with the source files."
+sql = "SELECT count(*) FILTER (WHERE payment_amt < 0), count(*) FROM fct_claim"
+
+# ------------------------------------------------------------------ timeliness
+
+[[check]]
+id = "service_in_window"
+dimension = "timeliness"
+table = "fct_claim, fct_drug_fill"
+rule = "Service starts within the published 2008-2010 window"
+max_rate = 0.00005
+note = "Stays and visits that began in late 2007 and ended inside the window."
+sql = """
+WITH e AS (SELECT service_year FROM fct_claim UNION ALL SELECT service_year FROM fct_drug_fill)
+SELECT count(*) FILTER (WHERE service_year NOT BETWEEN 2008 AND 2010), count(service_year) FROM e
+"""
+
+# -------------------------------------------------------------------- accuracy
+
+[[check]]
+id = "codebook_demographics"
+dimension = "accuracy"
+table = "dim_beneficiary"
+scope = "cms"
+rule = "Each state and race share is within 0.5 points of the CMS codebook (2008)"
+max_rate = 0
+sql = """
+WITH observed AS (
+    SELECT 'state' AS measure, state AS category, count(*) * 100.0 / sum(count(*)) OVER () AS pct
+    FROM dim_beneficiary GROUP BY state
+    UNION ALL
+    SELECT 'race', race, count(*) * 100.0 / sum(count(*)) OVER () FROM dim_beneficiary GROUP BY race
+)
+SELECT count(*) FILTER (WHERE o.pct IS NULL OR abs(o.pct - CAST(e.expected_pct AS DOUBLE)) > 0.5), count(*)
+FROM ref_codebook_frequency AS e LEFT JOIN observed AS o USING (measure, category)
+WHERE e.year = '2008' AND e.measure IN ('state', 'race')
+"""
+
+[[check]]
+id = "codebook_chronic_conditions"
+dimension = "accuracy"
+table = "fct_beneficiary_year"
+scope = "cms"
+rule = "Each condition's yearly prevalence is within 1 point of the CMS codebook"
+max_rate = 0
+sql = """
+WITH observed AS (
+    SELECT summary_year AS year, unnest([
+        {'c': 'Alzheimer''s / dementia', 'v': cc_alzheimers}, {'c': 'Heart failure', 'v': cc_heart_failure},
+        {'c': 'Chronic kidney disease', 'v': cc_kidney_disease}, {'c': 'Cancer', 'v': cc_cancer},
+        {'c': 'COPD', 'v': cc_copd}, {'c': 'Depression', 'v': cc_depression}, {'c': 'Diabetes', 'v': cc_diabetes},
+        {'c': 'Ischemic heart disease', 'v': cc_ischemic_heart}, {'c': 'Osteoporosis', 'v': cc_osteoporosis},
+        {'c': 'Arthritis (RA/OA)', 'v': cc_arthritis}, {'c': 'Stroke / TIA', 'v': cc_stroke}]) AS s
+    FROM fct_beneficiary_year
+), rates AS (SELECT year, s.c AS category, avg(CAST(s.v AS INTEGER)) * 100 AS pct FROM observed GROUP BY ALL)
+SELECT count(*) FILTER (WHERE r.pct IS NULL OR abs(r.pct - CAST(e.expected_pct AS DOUBLE)) > 1), count(*)
+FROM ref_codebook_frequency AS e
+LEFT JOIN rates AS r ON r.category = e.category AND r.year = CAST(e.year AS INTEGER)
+WHERE e.measure = 'chronic_condition'
+"""

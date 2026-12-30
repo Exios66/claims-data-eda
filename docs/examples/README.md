@@ -6,8 +6,9 @@ Eight real documents from the published `insurance_claim` corpus of
 outpatient, pde), rendered as faithful A4 PDFs.
 
 - Every PDF is a byte-faithful type-set of the corpus row's verbatim
-  `doc_text` — the same document text `scripts/render_eob.py` produces and
-  the pipeline evaluates against.
+  `doc_text` — the document text the capstone evaluates
+  against. They were rendered by the first version of this project; [`docs/DATASET.md`](../DATASET.md) lists what has
+  changed since.
 - Content carries no real PHI: the corpus is CMS DE-SynPUF (synthetic
   beneficiaries, deterministic pseudonyms).
 - Deterministic regeneration: `python scripts/render_samples.py --input <ground_truth_hardened.jsonl>`
