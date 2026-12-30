@@ -1,0 +1,600 @@
+{
+  "documents": 400,
+  "seed": 42,
+  "by_type": {
+    "carrier": 100,
+    "inpatient": 100,
+    "outpatient": 100,
+    "pde": 100
+  },
+  "by_determination": {
+    "approved": 385,
+    "partial": 12,
+    "denied": 3
+  },
+  "documents_with_all_values_verbatim": 400,
+  "strata_total": 71,
+  "strata_covered": 71,
+  "artifacts": {
+    "train": {
+      "rows": 359,
+      "bytes": 855164,
+      "sha256": "fa6b3ad311b35240e1ac34653012a50810cc2a5fbdadb8d4615f2a6c7264d013"
+    },
+    "test": {
+      "rows": 41,
+      "bytes": 98270,
+      "sha256": "6806dae972b763a6cce62eae2876d8f8ab7e08e1776a8a196e646d75833b615f"
+    }
+  },
+  "strata": [
+    {
+      "claim_type": "carrier",
+      "service_year": 2008,
+      "status": "approved",
+      "band": "high",
+      "events": 448835,
+      "sampled": 8
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2008,
+      "status": "approved",
+      "band": "low",
+      "events": 562670,
+      "sampled": 11
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2008,
+      "status": "approved",
+      "band": "mid",
+      "events": 462629,
+      "sampled": 9
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2008,
+      "status": "approved",
+      "band": "none",
+      "events": 166957,
+      "sampled": 3
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2008,
+      "status": "denied",
+      "band": "none",
+      "events": 6661,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2008,
+      "status": "partial",
+      "band": "high",
+      "events": 23732,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2008,
+      "status": "partial",
+      "band": "low",
+      "events": 13752,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2008,
+      "status": "partial",
+      "band": "mid",
+      "events": 22998,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2008,
+      "status": "partial",
+      "band": "none",
+      "events": 7168,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2009,
+      "status": "approved",
+      "band": "high",
+      "events": 504619,
+      "sampled": 10
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2009,
+      "status": "approved",
+      "band": "low",
+      "events": 581492,
+      "sampled": 11
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2009,
+      "status": "approved",
+      "band": "mid",
+      "events": 497954,
+      "sampled": 9
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2009,
+      "status": "approved",
+      "band": "none",
+      "events": 167178,
+      "sampled": 3
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2009,
+      "status": "denied",
+      "band": "none",
+      "events": 7245,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2009,
+      "status": "partial",
+      "band": "high",
+      "events": 36744,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2009,
+      "status": "partial",
+      "band": "low",
+      "events": 19207,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2009,
+      "status": "partial",
+      "band": "mid",
+      "events": 38506,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2009,
+      "status": "partial",
+      "band": "none",
+      "events": 10028,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2010,
+      "status": "approved",
+      "band": "high",
+      "events": 316287,
+      "sampled": 6
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2010,
+      "status": "approved",
+      "band": "low",
+      "events": 358282,
+      "sampled": 7
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2010,
+      "status": "approved",
+      "band": "mid",
+      "events": 308949,
+      "sampled": 6
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2010,
+      "status": "approved",
+      "band": "none",
+      "events": 102872,
+      "sampled": 2
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2010,
+      "status": "denied",
+      "band": "none",
+      "events": 4621,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2010,
+      "status": "partial",
+      "band": "high",
+      "events": 26463,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2010,
+      "status": "partial",
+      "band": "low",
+      "events": 13042,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2010,
+      "status": "partial",
+      "band": "mid",
+      "events": 25608,
+      "sampled": 1
+    },
+    {
+      "claim_type": "carrier",
+      "service_year": 2010,
+      "status": "partial",
+      "band": "none",
+      "events": 6836,
+      "sampled": 1
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2007,
+      "status": "not_reported",
+      "band": "high",
+      "events": 84,
+      "sampled": 1
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2007,
+      "status": "not_reported",
+      "band": "low",
+      "events": 56,
+      "sampled": 1
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2007,
+      "status": "not_reported",
+      "band": "mid",
+      "events": 76,
+      "sampled": 1
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2007,
+      "status": "not_reported",
+      "band": "none",
+      "events": 8,
+      "sampled": 1
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2008,
+      "status": "not_reported",
+      "band": "high",
+      "events": 7346,
+      "sampled": 10
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2008,
+      "status": "not_reported",
+      "band": "low",
+      "events": 10166,
+      "sampled": 15
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2008,
+      "status": "not_reported",
+      "band": "mid",
+      "events": 9097,
+      "sampled": 13
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2008,
+      "status": "not_reported",
+      "band": "none",
+      "events": 1069,
+      "sampled": 2
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2009,
+      "status": "not_reported",
+      "band": "high",
+      "events": 7350,
+      "sampled": 10
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2009,
+      "status": "not_reported",
+      "band": "low",
+      "events": 8925,
+      "sampled": 13
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2009,
+      "status": "not_reported",
+      "band": "mid",
+      "events": 8216,
+      "sampled": 12
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2009,
+      "status": "not_reported",
+      "band": "none",
+      "events": 740,
+      "sampled": 1
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2010,
+      "status": "not_reported",
+      "band": "high",
+      "events": 4070,
+      "sampled": 6
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2010,
+      "status": "not_reported",
+      "band": "low",
+      "events": 4773,
+      "sampled": 7
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2010,
+      "status": "not_reported",
+      "band": "mid",
+      "events": 4333,
+      "sampled": 6
+    },
+    {
+      "claim_type": "inpatient",
+      "service_year": 2010,
+      "status": "not_reported",
+      "band": "none",
+      "events": 396,
+      "sampled": 1
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2007,
+      "status": "not_reported",
+      "band": "high",
+      "events": 185,
+      "sampled": 1
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2007,
+      "status": "not_reported",
+      "band": "low",
+      "events": 61,
+      "sampled": 1
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2007,
+      "status": "not_reported",
+      "band": "mid",
+      "events": 57,
+      "sampled": 1
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2007,
+      "status": "not_reported",
+      "band": "none",
+      "events": 9,
+      "sampled": 1
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2008,
+      "status": "not_reported",
+      "band": "high",
+      "events": 85369,
+      "sampled": 10
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2008,
+      "status": "not_reported",
+      "band": "low",
+      "events": 97556,
+      "sampled": 12
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2008,
+      "status": "not_reported",
+      "band": "mid",
+      "events": 87884,
+      "sampled": 11
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2008,
+      "status": "not_reported",
+      "band": "none",
+      "events": 12087,
+      "sampled": 1
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2009,
+      "status": "not_reported",
+      "band": "high",
+      "events": 100862,
+      "sampled": 12
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2009,
+      "status": "not_reported",
+      "band": "low",
+      "events": 105711,
+      "sampled": 13
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2009,
+      "status": "not_reported",
+      "band": "mid",
+      "events": 102486,
+      "sampled": 13
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2009,
+      "status": "not_reported",
+      "band": "none",
+      "events": 13299,
+      "sampled": 2
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2010,
+      "status": "not_reported",
+      "band": "high",
+      "events": 54650,
+      "sampled": 7
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2010,
+      "status": "not_reported",
+      "band": "low",
+      "events": 56364,
+      "sampled": 7
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2010,
+      "status": "not_reported",
+      "band": "mid",
+      "events": 55897,
+      "sampled": 7
+    },
+    {
+      "claim_type": "outpatient",
+      "service_year": 2010,
+      "status": "not_reported",
+      "band": "none",
+      "events": 7060,
+      "sampled": 1
+    },
+    {
+      "claim_type": "pde",
+      "service_year": 2008,
+      "status": "not_reported",
+      "band": "high",
+      "events": 602286,
+      "sampled": 11
+    },
+    {
+      "claim_type": "pde",
+      "service_year": 2008,
+      "status": "not_reported",
+      "band": "low",
+      "events": 618727,
+      "sampled": 11
+    },
+    {
+      "claim_type": "pde",
+      "service_year": 2008,
+      "status": "not_reported",
+      "band": "mid",
+      "events": 587178,
+      "sampled": 10
+    },
+    {
+      "claim_type": "pde",
+      "service_year": 2008,
+      "status": "not_reported",
+      "band": "none",
+      "events": 187038,
+      "sampled": 3
+    },
+    {
+      "claim_type": "pde",
+      "service_year": 2009,
+      "status": "not_reported",
+      "band": "high",
+      "events": 625322,
+      "sampled": 11
+    },
+    {
+      "claim_type": "pde",
+      "service_year": 2009,
+      "status": "not_reported",
+      "band": "low",
+      "events": 708044,
+      "sampled": 13
+    },
+    {
+      "claim_type": "pde",
+      "service_year": 2009,
+      "status": "not_reported",
+      "band": "mid",
+      "events": 615957,
+      "sampled": 11
+    },
+    {
+      "claim_type": "pde",
+      "service_year": 2009,
+      "status": "not_reported",
+      "band": "none",
+      "events": 216133,
+      "sampled": 4
+    },
+    {
+      "claim_type": "pde",
+      "service_year": 2010,
+      "status": "not_reported",
+      "band": "high",
+      "events": 379776,
+      "sampled": 7
+    },
+    {
+      "claim_type": "pde",
+      "service_year": 2010,
+      "status": "not_reported",
+      "band": "low",
+      "events": 478803,
+      "sampled": 9
+    },
+    {
+      "claim_type": "pde",
+      "service_year": 2010,
+      "status": "not_reported",
+      "band": "mid",
+      "events": 388879,
+      "sampled": 7
+    },
+    {
+      "claim_type": "pde",
+      "service_year": 2010,
+      "status": "not_reported",
+      "band": "none",
+      "events": 144278,
+      "sampled": 3
+    }
+  ]
+}

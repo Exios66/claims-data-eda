@@ -26,7 +26,7 @@ def _check_structure(data: bytes) -> int:
     assert data[xref_at:].startswith(b"xref")
     ids = [int(n) for n in re.findall(rb"\n(\d+) 0 obj", data[:xref_at])]
     if 1 not in ids:
-        ids = [1] + ids
+        ids = [1, *ids]
     assert ids == list(range(1, len(ids) + 1))
     assert (len(ids) - 2) % 3 == 0
     pages = (len(ids) - 2) // 3

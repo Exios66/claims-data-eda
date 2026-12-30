@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medicare Claims Data Pipeline</title>
+<meta name="description" content="A tested, traceable pipeline over $events synthetic Medicare claim events: checksummed sources, $checks_total data-quality checks, and line-level lineage.">
+<style>
+:root{--bg:#f3f6f5;--paper:#fff;--ink:#10252a;--muted:#425154;--rule:#dce5e4;--accent:#0b575f;--brand:#0e6f7a;--soft:#e3f0f0;--warn:#7a4b00;--warn-soft:#fdf1dc;--bad:#a01c1c;
+--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:light}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
+a{color:var(--accent)}a:focus-visible,button:focus-visible,select:focus-visible,pre:focus-visible,.scroll:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:var(--paper);border-bottom:1px solid var(--rule);padding:56px 0 40px}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+h2{font-size:1.6rem;letter-spacing:-.01em;margin:0 0 8px}h3{font-size:1.05rem;margin:0 0 12px}
+.lede{font-size:1.15rem;color:var(--muted);max-width:44em;margin:0 0 24px}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+section{padding:48px 0 0}section>.wrap>p{max-width:44em;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:32px 0 0;padding:0}
+.stats div{border-top:3px solid var(--brand);padding-top:12px}
+.stats dt{font-size:2rem;font-weight:700;line-height:1.1}.stats dd{margin:6px 0 0;color:var(--muted);font-size:.95rem}
+.card,figure{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:20px;margin:20px 0 0}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:28px;list-style:none;padding:0;margin:24px 0 0}
+.flow li{position:relative;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--brand);font-weight:700}
+.flow b{display:block;margin-bottom:4px}.flow span{color:var(--muted);font-size:.9rem;line-height:1.45;display:block}
+@media(max-width:860px){.flow{grid-template-columns:1fr}.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-27px;transform:none}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}tr:last-child td{border-bottom:0}
+th{font-size:.8rem;color:var(--muted);font-weight:600}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+small{display:block;color:var(--muted);font-size:.8rem}.note{margin:6px 0 0;color:var(--muted);font-size:.88rem;max-width:52em}
+.status{display:inline-block;white-space:nowrap;font-size:.78rem;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--soft);color:var(--accent)}
+.known_issue .status{background:var(--warn-soft);color:var(--warn)}.fail .status{background:#fbe4e4;color:var(--bad)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px;margin-top:20px}.figs figure{margin:0}
+figure img{width:100%;height:auto;display:block}figcaption{color:var(--muted);font-size:.92rem;margin-top:12px}
+code,pre{font-family:var(--mono);font-size:.86em}
+pre{margin:0;overflow:auto;max-height:560px;background:#f8faf9;border:1px solid var(--rule);border-radius:8px;padding:14px;font-size:.78rem;line-height:1.5}
+label{font-weight:600;display:block;margin-bottom:6px}
+select{font:inherit;padding:10px 12px;border:1px solid #8fa3a3;border-radius:8px;background:#fff;color:var(--ink);width:100%;max-width:560px}
+.trace{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-top:20px}@media(max-width:860px){.trace{grid-template-columns:minmax(0,1fr)}}
+.kv{margin:0 0 16px;font-size:.9rem}.kv dt{color:var(--muted);font-size:.8rem}.kv dd{margin:0 0 8px;font-family:var(--mono);font-size:.82rem;overflow-wrap:anywhere}
+mark{background:#ffe9a8;color:inherit;border-radius:2px}
+ul.plain{max-width:46em;padding-left:20px}ul.plain li{margin-bottom:10px}
+footer{margin-top:64px;padding:28px 0 48px;border-top:1px solid var(--rule);color:var(--muted);font-size:.92rem}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Medicare Claims Data Pipeline</h1>
+<p class="lede">Eight checksummed CMS files become one tested, traceable warehouse of $events synthetic claim events. Any row, and any answer in the evaluation dataset built from it, can be followed back to one line of one source file.</p>
+<nav aria-label="Page"><a href="#checks">Quality checks</a><a href="#trace">Trace a claim</a><a href="#findings">What is in the data</a><a href="#limits">Limits</a><a href="$repo">Code on GitHub</a></nav>
+<dl class="stats">
+<div><dt>$events_short</dt><dd>claim events linked to $beneficiaries people, $unmatched unmatched</dd></div>
+<div><dt>$checks_total checks</dt><dd>$checks_pass clean, $checks_known known source issues held within a recorded limit, $checks_fail failing</dd></div>
+<div><dt>$sources of $sources</dt><dd>source archives verified by SHA-256 before anything is read</dd></div>
+<div><dt>$verbatim of $documents</dt><dd>evaluation documents contain every scored answer word for word</dd></div>
+</dl>
+</div></header>
+<main>
+<section id="flow"><div class="wrap">
+<h2>How it works</h2>
+<ol class="flow">
+<li><b>Acquire</b><span>Download eight CMS archives. Reject any byte that does not match the committed checksum.</span></li>
+<li><b>Load</b><span>Compare columns with the schema contract. Keep each row's file and line number.</span></li>
+<li><b>Model</b><span>Six SQL models turn wide files into people, claims, $lines service lines, codes and fills.</span></li>
+<li><b>Check</b><span>$checks_total checks. Any failure stops the run before anything is published.</span></li>
+<li><b>Publish</b><span>Parquet tables, this report, and $documents benefit statements across $strata strata.</span></li>
+</ol>
+<div class="card scroll" tabindex="0" role="region" aria-label="Warehouse tables"><table><thead><tr><th>Table</th><th>One row per</th><th class="n">Rows</th></tr></thead><tbody>
+$tables
+</tbody></table></div>
+</div></section>
+<section id="checks"><div class="wrap">
+<h2>Quality checks</h2>
+<p>A known issue is a defect in the CMS files themselves. It is measured on every run and stops the pipeline only if it grows past its recorded limit.</p>
+<div class="card scroll" tabindex="0" role="region" aria-label="Quality check results"><table><thead><tr><th>Result</th><th>Rule</th><th class="n">Failing</th><th class="n">Checked</th></tr></thead><tbody>
+$checks
+</tbody></table></div>
+</div></section>
+<section id="trace"><div class="wrap">
+<h2>Trace a claim</h2>
+<p>Pick a benefit statement from the evaluation dataset. The expected answers are highlighted in the text, and the panel beside it shows the source line they came from. People and names are made up.</p>
+<div class="card">
+<label for="pick">Document</label><select id="pick"></select>
+<div class="trace"><div><h3>Benefit statement</h3><pre id="doc" tabindex="0" aria-label="Benefit statement"></pre></div>
+<div><h3>Where it came from</h3><dl class="kv" id="src"></dl><h3>Source fields</h3><pre id="raw" tabindex="0" aria-label="Source fields" style="max-height:300px"></pre></div></div>
+</div>
+</div></section>
+<section id="findings"><div class="wrap">
+<h2>What is in the data</h2>
+<p>Every figure and sentence below is generated from the warehouse by <code>claims-pipeline report</code>.</p>
+<div class="figs">
+$figures
+</div>
+</div></section>
+<section id="limits"><div class="wrap">
+<h2>Limits</h2>
+<ul class="plain">
+<li>The claims are synthetic. CMS kept the structure of real Medicare claims but deliberately weakened the relationships between variables, so nothing here supports a clinical, cost or fairness conclusion.</li>
+<li>Only physician claims record how each line was decided. Hospital and drug documents say "approved" because those files hold paid records and carry no decision field.</li>
+<li>Denial codes and payments sometimes disagree in the source. A line counts as denied only when it has a denial code and no payment.</li>
+<li>The benefit statements are generated text. They test whether a model reads a clean document correctly, not whether it copes with scans or handwriting.</li>
+</ul>
+</div></section>
+</main>
+<footer><div class="wrap">Source: $dataset. Part of the <a href="https://github.com/LLM-Mailroom-Services/Digital-Mailroom">Digital Mailroom</a> capstone. <a href="$repo">Code and documentation</a>.</div></footer>
+<script type="application/json" id="examples">$examples</script>
+<script>
+const examples = JSON.parse(document.getElementById("examples").textContent);
+const pick = document.getElementById("pick"), doc = document.getElementById("doc"), src = document.getElementById("src"), raw = document.getElementById("raw");
+const money = v => "$$" + v.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+examples.forEach((e, i) => pick.add(new Option(e.type + ", " + e.outcome + " (" + e.key + ")", i)));
+function highlight(text, values) {
+  // Longest first, so a short value never splits a longer one.
+  const wanted = [...new Set(values.filter(Boolean))].sort((a, b) => b.length - a.length);
+  const pattern = new RegExp(wanted.map(v => v.replace(/[.*+?^$${}()|[\]\\]/g, "\\$$&")).join("|"), "g");
+  doc.replaceChildren();
+  let at = 0;
+  for (const m of text.matchAll(pattern)) {
+    doc.append(text.slice(at, m.index));
+    const hit = document.createElement("mark"); hit.textContent = m[0]; doc.append(hit);
+    at = m.index + m[0].length;
+  }
+  doc.append(text.slice(at));
+}
+function show() {
+  const e = examples[pick.value], t = e.truth;
+  highlight(e.document, [t.claim_number, t.policy_number, t.insured_party, t.date_of_loss, t.date_filed, t.coverage_determination, money(t.claimed_amount), ...t.denial_reasons]);
+  src.replaceChildren();
+  for (const [k, v] of [["File", e.source.file], ["Line", e.source.line.toLocaleString("en-US")], ["Archive", e.source.archive], ["Archive SHA-256", e.source.archive_sha256], ["Source line matches", e.source.matches ? "Yes" : "No"]]) {
+    const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; src.append(dt, dd);
+  }
+  raw.textContent = Object.entries(e.source.fields).map(([k, v]) => k.padEnd(27) + " " + v).join("\n");
+}
+pick.value = Math.max(0, examples.findIndex(e => e.outcome === "partial"));
+pick.addEventListener("change", show); show();
+</script>
+</body>
+</html>

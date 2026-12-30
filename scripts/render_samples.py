@@ -2,7 +2,7 @@
 """Render real corpus documents (insurance_claim) as PDF samples.
 
 Reads rows from a mailroom-dataset ground-truth JSONL (the publish surface of
-this package's pipeline dump; see AGENTS.md "First-Time Setup"), deterministically
+the dataset this pipeline produces; see docs/DATASET.md), deterministically
 samples insurance_claim documents across the health strata this corpus produces
 (carrier / inpatient / outpatient / pde), and renders each document's verbatim
 doc_text into a faithful A4 PDF under docs/examples/ with a machine-readable
@@ -242,7 +242,7 @@ def main(argv: list[str] | None = None) -> int:
         "renderer": "scripts/render_samples.py",
         "seed": args.seed,
         "note": "doc_text is the verbatim corpus document rendered by this package's "
-                "render_eob.py; samples regenerate byte-identically from the same rows.",
+                "original renderer; samples regenerate byte-identically from the same rows.",
         "samples": samples,
     }
     (examples_dir / "manifest.json").write_text(json.dumps(manifest, indent=1))

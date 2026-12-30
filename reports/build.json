@@ -1,0 +1,152 @@
+{
+  "pipeline_version": "1.0.0",
+  "git_commit": "a3fbca3c9c76b25d88b93d772220f8f1192d98f1",
+  "duckdb_version": "2.0.1",
+  "python_version": "3.13.18",
+  "sources": [
+    {
+      "id": "beneficiary_2008",
+      "table": "raw_beneficiary",
+      "file": "DE1_0_2008_Beneficiary_Summary_File_Sample_1.csv",
+      "rows": 116352,
+      "archive_sha256": "2b0c9cbfb07a6eb46d5f96472c0891275a390b686c3fa34daae8d3e53d70b18b"
+    },
+    {
+      "id": "beneficiary_2009",
+      "table": "raw_beneficiary",
+      "file": "DE1_0_2009_Beneficiary_Summary_File_Sample_1.csv",
+      "rows": 114538,
+      "archive_sha256": "dff1853368d8279cd60efabd067ad518decd5f200475134e0b4d0408880bb379"
+    },
+    {
+      "id": "beneficiary_2010",
+      "table": "raw_beneficiary",
+      "file": "DE1_0_2010_Beneficiary_Summary_File_Sample_1.csv",
+      "rows": 112754,
+      "archive_sha256": "b28b8ac7ecc2ba2fb3138dbba74dd41a183a34d0322c0492f7a87a8e7dc1fdff"
+    },
+    {
+      "id": "inpatient",
+      "table": "raw_inpatient",
+      "file": "DE1_0_2008_to_2010_Inpatient_Claims_Sample_1.csv",
+      "rows": 66773,
+      "archive_sha256": "ac25124184d22863aff538607097d2d0c880d19f7d58f882f9d31129c492d893"
+    },
+    {
+      "id": "outpatient",
+      "table": "raw_outpatient",
+      "file": "DE1_0_2008_to_2010_Outpatient_Claims_Sample_1.csv",
+      "rows": 790790,
+      "archive_sha256": "7c94a94c8c676511d0bbea2dae3e6511980bdb8e44003285a0619a7ef38f9495"
+    },
+    {
+      "id": "carrier_a",
+      "table": "raw_carrier",
+      "file": "DE1_0_2008_to_2010_Carrier_Claims_Sample_1A.csv",
+      "rows": 2370667,
+      "archive_sha256": "4b4038b5f6cd9c524fa3a655a3f467aef01af56c3cae0f08902a35a9945bed97"
+    },
+    {
+      "id": "carrier_b",
+      "table": "raw_carrier",
+      "file": "DE1_0_2008_to_2010_Carrier_Claims_Sample_1B.csv",
+      "rows": 2370668,
+      "archive_sha256": "99149d9d40e3a1556264be87a26909f829f283366293798aab81b88e2a0f3acd"
+    },
+    {
+      "id": "prescription",
+      "table": "raw_prescription",
+      "file": "DE1_0_2008_to_2010_Prescription_Drug_Events_Sample_1.csv",
+      "rows": 5552421,
+      "archive_sha256": "69f704c8d462996a24ff2b6946c420128ac6adf862375e0d9f35eddc835ff0ac"
+    }
+  ],
+  "tables": [
+    {
+      "name": "dim_beneficiary",
+      "rows": 116352,
+      "fingerprint": "2210eaab96744cf0",
+      "grain": "one row per beneficiary",
+      "depends": [
+        "raw_beneficiary",
+        "ref_state",
+        "ref_race"
+      ],
+      "sql_sha256": "ada07aa40a26ead5426c4e627ff08c4e30dbf03c83d5abaced1f339ec7f80eeb",
+      "parquet_bytes": 1866705
+    },
+    {
+      "name": "fct_beneficiary_year",
+      "rows": 343644,
+      "fingerprint": "0a3fcc61646fe65f",
+      "grain": "one row per beneficiary per summary year",
+      "depends": [
+        "raw_beneficiary"
+      ],
+      "sql_sha256": "4aa01491ff079f4ba0f14e5f23a837d0e1af1b2edc84f94c4d14877a740e9f88",
+      "parquet_bytes": 5814900
+    },
+    {
+      "name": "fct_claim_line",
+      "rows": 9389003,
+      "fingerprint": "1bb6236b3154e184",
+      "grain": "one row per populated service line on a carrier (physician) claim",
+      "depends": [
+        "raw_carrier",
+        "ref_adjudication_code"
+      ],
+      "sql_sha256": "dd1a0a96cb86b94514e21fc8260fe0a67e9e525f3d0ff43c664454f9fb9ddb56",
+      "parquet_bytes": 119269021
+    },
+    {
+      "name": "fct_claim",
+      "rows": 5598898,
+      "fingerprint": "f89c4237d3d8ec1c",
+      "grain": "one row per inpatient or outpatient bill segment, or per carrier claim",
+      "depends": [
+        "raw_inpatient",
+        "raw_outpatient",
+        "raw_carrier",
+        "fct_claim_line"
+      ],
+      "sql_sha256": "56a76e2319d0a14c491adcd474fc200db8595fc2c4cbb98dea9f502b74d7fa1b",
+      "parquet_bytes": 143852066
+    },
+    {
+      "name": "fct_claim_code",
+      "rows": 16603790,
+      "fingerprint": "363f474ade38e5b1",
+      "grain": "one row per populated code slot on a claim",
+      "depends": [
+        "raw_inpatient",
+        "raw_outpatient",
+        "raw_carrier"
+      ],
+      "sql_sha256": "a0895ff0995fc2c58d3b25ad988c3dd92c7c2a9c69b14aee14e78bc1438fd2c8",
+      "parquet_bytes": 86440764
+    },
+    {
+      "name": "fct_drug_fill",
+      "rows": 5552421,
+      "fingerprint": "e757826eefce86fd",
+      "grain": "one row per prescription drug event",
+      "depends": [
+        "raw_prescription"
+      ],
+      "sql_sha256": "6d42dabaa9af601fb8cb33e42237ee9f856ca4ea3bf129a0ea1fd67a2749a4ee",
+      "parquet_bytes": 124803065
+    }
+  ],
+  "stage_seconds": {
+    "load_raw": 48.0,
+    "dim_beneficiary": 0.3,
+    "fct_beneficiary_year": 0.3,
+    "fct_claim_line": 11.5,
+    "fct_claim": 11.6,
+    "fct_claim_code": 4.2,
+    "fct_drug_fill": 2.8,
+    "export_parquet": 7.5
+  },
+  "seconds": 87.0,
+  "peak_memory_mb": 4361
+}
