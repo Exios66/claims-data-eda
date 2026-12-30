@@ -19,7 +19,7 @@ link to one of **116,352 beneficiaries**. Any row can be followed back to its li
 | **Quality** | 30 checks: 22 clean, 8 known source defects held within recorded limits, 0 failing |
 | **Reconciliation** | Every raw row is accounted for, and dollars match the source to the cent for all four claim types |
 | **Accuracy** | State, race and chronic-condition rates match the CMS codebook for all 89 published figures checked |
-| **Speed** | Full rebuild with checks and reports in 106 seconds, down from 838 |
+| **Speed** | Full rebuild with checks and reports in 104 seconds, down from 838 |
 
 ## How it works
 
@@ -98,8 +98,8 @@ Measured on the same 4-core Linux machine with the full corpus.
 
 | | Original scripts | This pipeline |
 | --- | ---: | ---: |
-| Build the queryable data | 544 s | 84 s |
-| Everything, start to finish | 838 s | 106 s |
+| Build the queryable data | 544 s | 81 s |
+| Everything, start to finish | 838 s | 104 s |
 | Peak memory | 1.2 GB | 4.4 GB |
 | Output size | 699 MB (JSONL) | 482 MB (Parquet) |
 
