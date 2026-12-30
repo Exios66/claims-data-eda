@@ -1,0 +1,1723 @@
+{
+  "dataset": "CMS 2008-2010 DE-SynPUF, Sample 1",
+  "beneficiaries": 116352,
+  "beneficiaries_with_events": 103935,
+  "undated_events": 11321,
+  "deaths": 5461,
+  "events": 11151319,
+  "by_type": {
+    "inpatient": {
+      "events": 66773,
+      "unique_ids": 66705,
+      "total_amt": 639260180.0,
+      "p10": 3000.0,
+      "p50": 7000.0,
+      "p90": 19000.0,
+      "p99": 57000.0,
+      "zero_or_negative_pct": 3.3172090515627577
+    },
+    "outpatient": {
+      "events": 790790,
+      "unique_ids": 779815,
+      "total_amt": 224524710.0,
+      "p10": 20.0,
+      "p50": 80.0,
+      "p90": 800.0,
+      "p99": 3300.0,
+      "zero_or_negative_pct": 4.1314381820710935
+    },
+    "carrier": {
+      "events": 4741335,
+      "unique_ids": 4741335,
+      "total_amt": 414603690.0,
+      "p10": 10.0,
+      "p50": 60.0,
+      "p90": 200.0,
+      "p99": 680.0,
+      "zero_or_negative_pct": 10.114577434414569
+    },
+    "pde": {
+      "events": 5552421,
+      "unique_ids": 5552421,
+      "total_amt": 340943210.0,
+      "p10": 10.0,
+      "p50": 20.0,
+      "p90": 170.0,
+      "p99": 570.0,
+      "zero_or_negative_pct": 9.859645008906925
+    }
+  },
+  "monthly": [
+    {
+      "claim_type": "carrier",
+      "month": "2008-01",
+      "events": 65385
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2008-02",
+      "events": 102838
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2008-03",
+      "events": 135921
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2008-04",
+      "events": 146516
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2008-05",
+      "events": 154711
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2008-06",
+      "events": 152202
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2008-07",
+      "events": 159898
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2008-08",
+      "events": 160504
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2008-09",
+      "events": 157037
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2008-10",
+      "events": 161664
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2008-11",
+      "events": 156810
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2008-12",
+      "events": 161916
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2009-01",
+      "events": 161275
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2009-02",
+      "events": 145547
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2009-03",
+      "events": 160601
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2009-04",
+      "events": 155798
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2009-05",
+      "events": 160508
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2009-06",
+      "events": 154693
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2009-07",
+      "events": 159153
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2009-08",
+      "events": 157974
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2009-09",
+      "events": 151797
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2009-10",
+      "events": 155679
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2009-11",
+      "events": 148836
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2009-12",
+      "events": 151112
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2010-01",
+      "events": 148270
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2010-02",
+      "events": 129653
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2010-03",
+      "events": 137200
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2010-04",
+      "events": 125580
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2010-05",
+      "events": 120031
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2010-06",
+      "events": 105292
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2010-07",
+      "events": 97062
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2010-08",
+      "events": 84096
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2010-09",
+      "events": 69568
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2010-10",
+      "events": 60347
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2010-11",
+      "events": 47079
+    },
+    {
+      "claim_type": "carrier",
+      "month": "2010-12",
+      "events": 38782
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2007-11",
+      "events": 2
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2007-12",
+      "events": 222
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2008-01",
+      "events": 1535
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2008-02",
+      "events": 1804
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2008-03",
+      "events": 2301
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2008-04",
+      "events": 2315
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2008-05",
+      "events": 2587
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2008-06",
+      "events": 2453
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2008-07",
+      "events": 2470
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2008-08",
+      "events": 2586
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2008-09",
+      "events": 2455
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2008-10",
+      "events": 2505
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2008-11",
+      "events": 2339
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2008-12",
+      "events": 2328
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2009-01",
+      "events": 2330
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2009-02",
+      "events": 2015
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2009-03",
+      "events": 2216
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2009-04",
+      "events": 2185
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2009-05",
+      "events": 2218
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2009-06",
+      "events": 2116
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2009-07",
+      "events": 2083
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2009-08",
+      "events": 2142
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2009-09",
+      "events": 2125
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2009-10",
+      "events": 2005
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2009-11",
+      "events": 1903
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2009-12",
+      "events": 1893
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2010-01",
+      "events": 1785
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2010-02",
+      "events": 1535
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2010-03",
+      "events": 1555
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2010-04",
+      "events": 1480
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2010-05",
+      "events": 1444
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2010-06",
+      "events": 1313
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2010-07",
+      "events": 1200
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2010-08",
+      "events": 1068
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2010-09",
+      "events": 911
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2010-10",
+      "events": 626
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2010-11",
+      "events": 398
+    },
+    {
+      "claim_type": "inpatient",
+      "month": "2010-12",
+      "events": 257
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2007-12",
+      "events": 312
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2008-01",
+      "events": 10256
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2008-02",
+      "events": 15383
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2008-03",
+      "events": 21051
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2008-04",
+      "events": 23164
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2008-05",
+      "events": 24918
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2008-06",
+      "events": 25063
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2008-07",
+      "events": 26414
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2008-08",
+      "events": 27203
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2008-09",
+      "events": 26418
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2008-10",
+      "events": 27482
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2008-11",
+      "events": 27104
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2008-12",
+      "events": 28440
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2009-01",
+      "events": 28633
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2009-02",
+      "events": 25970
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2009-03",
+      "events": 28509
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2009-04",
+      "events": 27813
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2009-05",
+      "events": 28405
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2009-06",
+      "events": 27392
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2009-07",
+      "events": 27717
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2009-08",
+      "events": 27641
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2009-09",
+      "events": 26050
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2009-10",
+      "events": 26016
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2009-11",
+      "events": 24322
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2009-12",
+      "events": 23890
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2010-01",
+      "events": 22594
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2010-02",
+      "events": 19264
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2010-03",
+      "events": 20157
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2010-04",
+      "events": 18017
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2010-05",
+      "events": 17193
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2010-06",
+      "events": 15097
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2010-07",
+      "events": 14193
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2010-08",
+      "events": 12443
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2010-09",
+      "events": 10733
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2010-10",
+      "events": 9461
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2010-11",
+      "events": 8007
+    },
+    {
+      "claim_type": "outpatient",
+      "month": "2010-12",
+      "events": 6812
+    },
+    {
+      "claim_type": "pde",
+      "month": "2008-01",
+      "events": 85200
+    },
+    {
+      "claim_type": "pde",
+      "month": "2008-02",
+      "events": 127033
+    },
+    {
+      "claim_type": "pde",
+      "month": "2008-03",
+      "events": 161641
+    },
+    {
+      "claim_type": "pde",
+      "month": "2008-04",
+      "events": 172025
+    },
+    {
+      "claim_type": "pde",
+      "month": "2008-05",
+      "events": 179653
+    },
+    {
+      "claim_type": "pde",
+      "month": "2008-06",
+      "events": 175644
+    },
+    {
+      "claim_type": "pde",
+      "month": "2008-07",
+      "events": 183149
+    },
+    {
+      "claim_type": "pde",
+      "month": "2008-08",
+      "events": 183679
+    },
+    {
+      "claim_type": "pde",
+      "month": "2008-09",
+      "events": 177795
+    },
+    {
+      "claim_type": "pde",
+      "month": "2008-10",
+      "events": 185163
+    },
+    {
+      "claim_type": "pde",
+      "month": "2008-11",
+      "events": 179258
+    },
+    {
+      "claim_type": "pde",
+      "month": "2008-12",
+      "events": 184989
+    },
+    {
+      "claim_type": "pde",
+      "month": "2009-01",
+      "events": 185639
+    },
+    {
+      "claim_type": "pde",
+      "month": "2009-02",
+      "events": 167628
+    },
+    {
+      "claim_type": "pde",
+      "month": "2009-03",
+      "events": 185951
+    },
+    {
+      "claim_type": "pde",
+      "month": "2009-04",
+      "events": 179256
+    },
+    {
+      "claim_type": "pde",
+      "month": "2009-05",
+      "events": 185836
+    },
+    {
+      "claim_type": "pde",
+      "month": "2009-06",
+      "events": 179579
+    },
+    {
+      "claim_type": "pde",
+      "month": "2009-07",
+      "events": 185305
+    },
+    {
+      "claim_type": "pde",
+      "month": "2009-08",
+      "events": 184963
+    },
+    {
+      "claim_type": "pde",
+      "month": "2009-09",
+      "events": 177996
+    },
+    {
+      "claim_type": "pde",
+      "month": "2009-10",
+      "events": 182569
+    },
+    {
+      "claim_type": "pde",
+      "month": "2009-11",
+      "events": 174248
+    },
+    {
+      "claim_type": "pde",
+      "month": "2009-12",
+      "events": 176486
+    },
+    {
+      "claim_type": "pde",
+      "month": "2010-01",
+      "events": 172886
+    },
+    {
+      "claim_type": "pde",
+      "month": "2010-02",
+      "events": 152053
+    },
+    {
+      "claim_type": "pde",
+      "month": "2010-03",
+      "events": 162754
+    },
+    {
+      "claim_type": "pde",
+      "month": "2010-04",
+      "events": 150091
+    },
+    {
+      "claim_type": "pde",
+      "month": "2010-05",
+      "events": 145440
+    },
+    {
+      "claim_type": "pde",
+      "month": "2010-06",
+      "events": 129833
+    },
+    {
+      "claim_type": "pde",
+      "month": "2010-07",
+      "events": 119634
+    },
+    {
+      "claim_type": "pde",
+      "month": "2010-08",
+      "events": 103862
+    },
+    {
+      "claim_type": "pde",
+      "month": "2010-09",
+      "events": 84994
+    },
+    {
+      "claim_type": "pde",
+      "month": "2010-10",
+      "events": 71283
+    },
+    {
+      "claim_type": "pde",
+      "month": "2010-11",
+      "events": 55068
+    },
+    {
+      "claim_type": "pde",
+      "month": "2010-12",
+      "events": 43838
+    }
+  ],
+  "age_bands": [
+    {
+      "label": "Under 65",
+      "people": 19120
+    },
+    {
+      "label": "65-74",
+      "people": 49547
+    },
+    {
+      "label": "75-84",
+      "people": 32882
+    },
+    {
+      "label": "85+",
+      "people": 14803
+    }
+  ],
+  "race": [
+    {
+      "label": "White",
+      "people": 96349
+    },
+    {
+      "label": "Black",
+      "people": 12343
+    },
+    {
+      "label": "Other",
+      "people": 4931
+    },
+    {
+      "label": "Hispanic",
+      "people": 2729
+    }
+  ],
+  "sex": [
+    {
+      "label": "F",
+      "people": 64347
+    },
+    {
+      "label": "M",
+      "people": 52005
+    }
+  ],
+  "top_states": [
+    {
+      "label": "CA",
+      "people": 10224
+    },
+    {
+      "label": "FL",
+      "people": 7745
+    },
+    {
+      "label": "TX",
+      "people": 6703
+    },
+    {
+      "label": "NY",
+      "people": 6510
+    },
+    {
+      "label": "PA",
+      "people": 5199
+    },
+    {
+      "label": "OH",
+      "people": 4329
+    },
+    {
+      "label": "IL",
+      "people": 4277
+    },
+    {
+      "label": "MI",
+      "people": 4012
+    },
+    {
+      "label": "NC",
+      "people": 3935
+    },
+    {
+      "label": "NJ",
+      "people": 3176
+    }
+  ],
+  "conditions": [
+    {
+      "label": "Alzheimer's / dementia",
+      "pct": {
+        "2008": 19.260519801980198,
+        "2009": 23.052611360421867,
+        "2010": 16.575021728719157
+      },
+      "codebook_pct": {
+        "2008": 19.212,
+        "2009": 23.058,
+        "2010": 16.75
+      }
+    },
+    {
+      "label": "Heart failure",
+      "pct": {
+        "2008": 28.495427667766776,
+        "2009": 34.43224082837137,
+        "2010": 25.860723344626358
+      },
+      "codebook_pct": {
+        "2008": 28.457,
+        "2009": 34.186,
+        "2010": 25.888
+      }
+    },
+    {
+      "label": "Chronic kidney disease",
+      "pct": {
+        "2008": 16.05988723872387,
+        "2009": 20.70753810962301,
+        "2010": 13.8522801851819
+      },
+      "codebook_pct": {
+        "2008": 16.093,
+        "2009": 20.763,
+        "2010": 13.878
+      }
+    },
+    {
+      "label": "Cancer",
+      "pct": {
+        "2008": 6.3729029152915295,
+        "2009": 8.151006652813914,
+        "2010": 5.08452028309417
+      },
+      "codebook_pct": {
+        "2008": 6.358,
+        "2009": 8.095,
+        "2010": 5.134
+      }
+    },
+    {
+      "label": "COPD",
+      "pct": {
+        "2008": 13.530493674367436,
+        "2009": 15.64982800467967,
+        "2010": 8.961988044770031
+      },
+      "codebook_pct": {
+        "2008": 13.545,
+        "2009": 15.748,
+        "2010": 9.009
+      }
+    },
+    {
+      "label": "Depression",
+      "pct": {
+        "2008": 21.349009900990097,
+        "2009": 24.52024655572823,
+        "2010": 17.774979158167337
+      },
+      "codebook_pct": {
+        "2008": 21.345,
+        "2009": 24.604,
+        "2010": 17.832
+      }
+    },
+    {
+      "label": "Diabetes",
+      "pct": {
+        "2008": 37.867849284928496,
+        "2009": 41.65342506417084,
+        "2010": 29.247742873867
+      },
+      "codebook_pct": {
+        "2008": 37.958,
+        "2009": 41.606,
+        "2010": 29.321
+      }
+    },
+    {
+      "label": "Ischemic heart disease",
+      "pct": {
+        "2008": 42.06373762376238,
+        "2009": 47.670642057657716,
+        "2010": 37.39556911506465
+      },
+      "codebook_pct": {
+        "2008": 41.992,
+        "2009": 47.804,
+        "2010": 37.575
+      }
+    },
+    {
+      "label": "Osteoporosis",
+      "pct": {
+        "2008": 17.341343509350935,
+        "2009": 19.127276537044473,
+        "2010": 13.02924951664686
+      },
+      "codebook_pct": {
+        "2008": 17.396,
+        "2009": 19.226,
+        "2010": 12.985
+      }
+    },
+    {
+      "label": "Arthritis (RA/OA)",
+      "pct": {
+        "2008": 15.398102310231025,
+        "2009": 17.45621540449458,
+        "2010": 9.67770544725686
+      },
+      "codebook_pct": {
+        "2008": 15.365,
+        "2009": 17.406,
+        "2010": 9.673
+      }
+    },
+    {
+      "label": "Stroke / TIA",
+      "pct": {
+        "2008": 4.488964521452146,
+        "2009": 5.264628332955002,
+        "2010": 2.6172020504815796
+      },
+      "codebook_pct": {
+        "2008": 4.501,
+        "2009": 5.208,
+        "2010": 2.593
+      }
+    }
+  ],
+  "annual": [
+    {
+      "year": 2008,
+      "people": 116352,
+      "inpatient": 257624360.0,
+      "outpatient": 72397300.0,
+      "carrier": 135212180.0
+    },
+    {
+      "year": 2009,
+      "people": 114538,
+      "inpatient": 250842760.0,
+      "outpatient": 88139830.0,
+      "carrier": 153232790.0
+    },
+    {
+      "year": 2010,
+      "people": 112754,
+      "inpatient": 139989740.0,
+      "outpatient": 48755220.0,
+      "carrier": 95573590.0
+    }
+  ],
+  "adjudication": {
+    "lines": 9389003,
+    "by_category": [
+      {
+        "category": "allowed",
+        "lines": 8034067,
+        "unpaid_lines": 1600908
+      },
+      {
+        "category": "administrative",
+        "lines": 747796,
+        "unpaid_lines": 349105
+      },
+      {
+        "category": "denied",
+        "lines": 471650,
+        "unpaid_lines": 352041
+      },
+      {
+        "category": "secondary_payer",
+        "lines": 134865,
+        "unpaid_lines": 26507
+      },
+      {
+        "category": null,
+        "lines": 625,
+        "unpaid_lines": 111
+      }
+    ],
+    "by_code": [
+      {
+        "code": "A",
+        "label": "Allowed",
+        "category": "allowed",
+        "lines": 8034067,
+        "unpaid_pct": 19.92649550968395
+      },
+      {
+        "code": "O",
+        "label": "Other",
+        "category": "administrative",
+        "lines": 633479,
+        "unpaid_pct": 50.78763463350797
+      },
+      {
+        "code": "C",
+        "label": "Non-covered care",
+        "category": "denied",
+        "lines": 380199,
+        "unpaid_pct": 86.85767190339796
+      },
+      {
+        "code": "M",
+        "label": "Duplicate line item",
+        "category": "administrative",
+        "lines": 88592,
+        "unpaid_pct": 23.540500270904822
+      },
+      {
+        "code": "S",
+        "label": "Secondary payer",
+        "category": "secondary_payer",
+        "lines": 82406,
+        "unpaid_pct": 19.13210203140548
+      },
+      {
+        "code": "N",
+        "label": "Medically unnecessary",
+        "category": "denied",
+        "lines": 79570,
+        "unpaid_pct": 24.80206107829584
+      },
+      {
+        "code": "R",
+        "label": "Reprocessed adjustment",
+        "category": "administrative",
+        "lines": 17273,
+        "unpaid_pct": 18.560759566954204
+      },
+      {
+        "code": "B",
+        "label": "Benefits exhausted",
+        "category": "denied",
+        "lines": 11873,
+        "unpaid_pct": 17.468205171397287
+      },
+      {
+        "code": "X",
+        "label": "Medicare secondary payer: generic",
+        "category": "secondary_payer",
+        "lines": 11281,
+        "unpaid_pct": 20.113465118340574
+      },
+      {
+        "code": "<",
+        "label": "Medicare secondary payer: MIR group health plan",
+        "category": "secondary_payer",
+        "lines": 9579,
+        "unpaid_pct": 20.837248146988202
+      },
+      {
+        "code": "H",
+        "label": "Medicare secondary payer: self reports",
+        "category": "secondary_payer",
+        "lines": 8120,
+        "unpaid_pct": 19.051724137931032
+      },
+      {
+        "code": "L",
+        "label": "CLIA",
+        "category": "administrative",
+        "lines": 7927,
+        "unpaid_pct": 36.962280812413276
+      },
+      {
+        "code": "T",
+        "label": "Medicare secondary payer: IEQ contractor",
+        "category": "secondary_payer",
+        "lines": 6650,
+        "unpaid_pct": 21.74436090225564
+      },
+      {
+        "code": "Y",
+        "label": "Medicare secondary payer: IRS/SSA data match",
+        "category": "secondary_payer",
+        "lines": 4872,
+        "unpaid_pct": 20.0944170771757
+      },
+      {
+        "code": "@",
+        "label": "Medicare secondary payer: BC/BS voluntary agreements",
+        "category": "secondary_payer",
+        "lines": 4392,
+        "unpaid_pct": 21.539162112932605
+      },
+      {
+        "code": "G",
+        "label": "Medicare secondary payer: secondary claims investigation",
+        "category": "secondary_payer",
+        "lines": 3609,
+        "unpaid_pct": 19.36824605153782
+      },
+      {
+        "code": "K",
+        "label": "Medicare secondary payer: insurer voluntary reporting",
+        "category": "secondary_payer",
+        "lines": 2156,
+        "unpaid_pct": 22.634508348794064
+      },
+      {
+        "code": "Q",
+        "label": "Medicare secondary payer: voluntary agreement",
+        "category": "secondary_payer",
+        "lines": 1015,
+        "unpaid_pct": 19.704433497536947
+      },
+      {
+        "code": "Z",
+        "label": "Bundled test, no payment",
+        "category": "administrative",
+        "lines": 525,
+        "unpaid_pct": 73.33333333333333
+      },
+      {
+        "code": "2",
+        "label": null,
+        "category": null,
+        "lines": 522,
+        "unpaid_pct": 18.199233716475096
+      },
+      {
+        "code": "J",
+        "label": "Medicare secondary payer: 411.25",
+        "category": "secondary_payer",
+        "lines": 351,
+        "unpaid_pct": 21.367521367521366
+      },
+      {
+        "code": "!",
+        "label": "Medicare secondary payer: COB contractor",
+        "category": "secondary_payer",
+        "lines": 154,
+        "unpaid_pct": 22.07792207792208
+      },
+      {
+        "code": "V",
+        "label": "Medicare secondary payer: litigation settlement",
+        "category": "secondary_payer",
+        "lines": 119,
+        "unpaid_pct": 23.52941176470588
+      },
+      {
+        "code": "U",
+        "label": "Medicare secondary payer: HMO rate cell adjustment",
+        "category": "secondary_payer",
+        "lines": 89,
+        "unpaid_pct": 19.101123595505616
+      },
+      {
+        "code": "$",
+        "label": "Medicare secondary payer: workers' compensation data match",
+        "category": "secondary_payer",
+        "lines": 55,
+        "unpaid_pct": 25.454545454545453
+      },
+      {
+        "code": "1",
+        "label": null,
+        "category": null,
+        "lines": 50,
+        "unpaid_pct": 14.000000000000002
+      },
+      {
+        "code": "=",
+        "label": null,
+        "category": null,
+        "lines": 42,
+        "unpaid_pct": 14.285714285714285
+      },
+      {
+        "code": ">",
+        "label": "Medicare secondary payer: MIR non-group health plan",
+        "category": "secondary_payer",
+        "lines": 12,
+        "unpaid_pct": 8.333333333333332
+      },
+      {
+        "code": "P",
+        "label": "Physician ownership denial",
+        "category": "denied",
+        "lines": 8,
+        "unpaid_pct": 0.0
+      },
+      {
+        "code": "E",
+        "label": null,
+        "category": null,
+        "lines": 6,
+        "unpaid_pct": 16.666666666666664
+      },
+      {
+        "code": "&",
+        "label": "Medicare secondary payer: recovery audit, Florida",
+        "category": "secondary_payer",
+        "lines": 5,
+        "unpaid_pct": 40.0
+      },
+      {
+        "code": "0",
+        "label": null,
+        "category": null,
+        "lines": 3,
+        "unpaid_pct": 33.33333333333333
+      },
+      {
+        "code": "F",
+        "label": null,
+        "category": null,
+        "lines": 2,
+        "unpaid_pct": 50.0
+      }
+    ],
+    "claims": [
+      {
+        "status": "approved",
+        "claims": 4478724
+      },
+      {
+        "status": "partial",
+        "claims": 244084
+      },
+      {
+        "status": "denied",
+        "claims": 18527
+      }
+    ]
+  },
+  "providers": {
+    "members": 615438,
+    "total": 9368698,
+    "most": 58003,
+    "mean": 15.222813670914048,
+    "top_1_pct": 24.03774782792657,
+    "top_20_pct": 68.10815120735026,
+    "curve": [
+      0.0,
+      24.03774782792657,
+      29.104631187812863,
+      33.19210417498782,
+      36.72665081103052,
+      39.87728070645462,
+      42.73809445026406,
+      45.368353211940445,
+      47.80001447372943,
+      50.06837663034928,
+      52.19227901251593,
+      54.19159631359662,
+      56.069669446063905,
+      57.851219027446504,
+      59.534846784473146,
+      61.1390504849233,
+      62.66719238895308,
+      64.1226667782439,
+      65.51275321287974,
+      66.84007745793492,
+      68.10815120735026,
+      69.3257270113734,
+      70.50139731262551,
+      71.61807329044015,
+      72.6929184823761,
+      73.74119648215793,
+      74.72649881552378,
+      75.6923320615095,
+      76.61194757265098,
+      77.50808063190851,
+      78.36200932082558,
+      79.20185921245407,
+      79.99022916524794,
+      80.77847103194061,
+      81.507665205987,
+      82.23033766271472,
+      82.93255903861989,
+      83.58953399928144,
+      84.24640222152534,
+      84.87675662082394,
+      85.46803408541933,
+      86.05921548543886,
+      86.64221004882428,
+      87.16779001735352,
+      87.69328459514865,
+      88.2188645636779,
+      88.71958515473548,
+      89.17939291030622,
+      89.6392753827693,
+      90.09908313834003,
+      90.54994621451134,
+      90.94406714785768,
+      91.33818808120402,
+      91.73237305760097,
+      92.1264939909473,
+      92.50974895337644,
+      92.83823643370722,
+      93.16667054482917,
+      93.49515802515995,
+      93.8235921362819,
+      94.15202624740385,
+      94.44711527685064,
+      94.7098625657482,
+      94.97260985464575,
+      95.23539983891038,
+      95.49814712780794,
+      95.76093711207257,
+      96.02368440097013,
+      96.23679832565848,
+      96.43389081385695,
+      96.63095128053013,
+      96.82801174720329,
+      97.02510423540176,
+      97.22216470207493,
+      97.4192571902734,
+      97.61631765694656,
+      97.77782355669913,
+      97.90921854883143,
+      98.04059219328022,
+      98.17198718541253,
+      98.3033608298613,
+      98.43473447431009,
+      98.5661294664424,
+      98.69750311089118,
+      98.82887675533996,
+      98.96027174747228,
+      99.08032044580794,
+      99.1460179418741,
+      99.21170476409849,
+      99.27739158632288,
+      99.34308908238904,
+      99.40877590461342,
+      99.47446272683781,
+      99.54016022290398,
+      99.60584704512836,
+      99.67154454119452,
+      99.73723136341891,
+      99.80291818564329,
+      99.86861568170946,
+      99.93430250393385,
+      100.0
+    ]
+  },
+  "utilization": {
+    "members": 103935,
+    "total": 11151319,
+    "most": 410,
+    "mean": 107.29127820272285,
+    "top_1_pct": 3.196985038272154,
+    "top_20_pct": 42.35012916409261,
+    "curve": [
+      0.0,
+      3.196985038272154,
+      6.076725094134604,
+      8.78444065675101,
+      11.355185875321117,
+      13.813020683920888,
+      16.171575757092054,
+      18.439424071717436,
+      20.621022499670218,
+      22.730790859807705,
+      24.772567263119278,
+      26.752987695894987,
+      28.676625608145546,
+      30.54279946614387,
+      32.358817822358056,
+      34.129137548661284,
+      35.85458365956529,
+      37.537039340368615,
+      39.17987638951051,
+      40.782574689146635,
+      42.35012916409261,
+      43.87941910728229,
+      45.37465029921572,
+      46.83951737009765,
+      48.27174256247176,
+      49.67395336820694,
+      51.04909114338851,
+      52.394402850461006,
+      53.712937456098246,
+      55.00690994491324,
+      56.27371972768423,
+      57.51524998970974,
+      58.733186630209396,
+      59.92555678839427,
+      61.09534665809488,
+      62.24374892333364,
+      63.36997443979497,
+      64.47345825188931,
+      65.55586832373821,
+      66.6158864256327,
+      67.65494736541929,
+      68.67087202868109,
+      69.66556153581473,
+      70.64132054692364,
+      71.59648109788627,
+      72.53217309988173,
+      73.44926640516695,
+      74.34766237070251,
+      75.22830258913766,
+      76.0916085352773,
+      76.93642339529521,
+      77.76395778831186,
+      78.5751264043294,
+      79.36888900765909,
+      80.14634860683297,
+      80.90758590979237,
+      81.65234982516418,
+      82.38277462962004,
+      83.0974524179606,
+      83.7966611842061,
+      84.48163845012415,
+      85.15050999796526,
+      85.80367039988722,
+      86.44248272334421,
+      87.06603227833406,
+      87.67631882829286,
+      88.2728760606705,
+      88.85485205830808,
+      89.42304493307024,
+      89.9779389326052,
+      90.5186283344598,
+      91.04567809422365,
+      91.55967110258436,
+      92.05836547228179,
+      92.5436264535164,
+      93.01501463638516,
+      93.47285285265357,
+      93.9161636394762,
+      94.34691985764195,
+      94.76278097685126,
+      95.1662399757374,
+      95.55417614723424,
+      95.92955775007422,
+      96.28989180562407,
+      96.63774303290938,
+      96.97017007584483,
+      97.29033847924178,
+      97.5948226393667,
+      97.8860796646567,
+      98.16209185657769,
+      98.42242877277567,
+      98.6666330682496,
+      98.89499170456877,
+      99.10519105408069,
+      99.29581424403696,
+      99.46712133335976,
+      99.61718429900534,
+      99.74907004274561,
+      99.86152310771489,
+      99.95049912929582,
+      100.0
+    ]
+  },
+  "top_diagnoses": [
+    {
+      "code": "4019",
+      "claims": 427993,
+      "label": "Hypertension (unspecified)"
+    },
+    {
+      "code": "4011",
+      "claims": 300664,
+      "label": "Hypertension (benign)"
+    },
+    {
+      "code": "2724",
+      "claims": 221012,
+      "label": "High cholesterol (unspecified)"
+    },
+    {
+      "code": "25000",
+      "claims": 204082,
+      "label": "Type 2 diabetes"
+    },
+    {
+      "code": "2720",
+      "claims": 128454,
+      "label": "High cholesterol (pure)"
+    },
+    {
+      "code": "42731",
+      "claims": 112811,
+      "label": "Atrial fibrillation"
+    },
+    {
+      "code": "V5869",
+      "claims": 107948,
+      "label": "Long-term medication use"
+    },
+    {
+      "code": "2449",
+      "claims": 97248,
+      "label": "Hypothyroidism"
+    },
+    {
+      "code": "78079",
+      "claims": 86066,
+      "label": "Malaise and fatigue"
+    },
+    {
+      "code": "2859",
+      "claims": 85682,
+      "label": "Anemia"
+    },
+    {
+      "code": "4280",
+      "claims": 83119,
+      "label": "Congestive heart failure"
+    },
+    {
+      "code": "496",
+      "claims": 78298,
+      "label": "Chronic airway obstruction"
+    },
+    {
+      "code": "V5861",
+      "claims": 73576,
+      "label": "Long-term anticoagulant use"
+    },
+    {
+      "code": "41400",
+      "claims": 70761,
+      "label": "Coronary artery disease (unspecified vessel)"
+    },
+    {
+      "code": "41401",
+      "claims": 69680,
+      "label": "Coronary artery disease"
+    }
+  ],
+  "top_services": [
+    {
+      "code": "99213",
+      "lines": 600006
+    },
+    {
+      "code": "99214",
+      "lines": 429649
+    },
+    {
+      "code": "36415",
+      "lines": 369023
+    },
+    {
+      "code": "99232",
+      "lines": 253417
+    },
+    {
+      "code": "85025",
+      "lines": 174739
+    },
+    {
+      "code": "80053",
+      "lines": 147680
+    },
+    {
+      "code": "85610",
+      "lines": 123820
+    },
+    {
+      "code": "80061",
+      "lines": 122920
+    },
+    {
+      "code": "97110",
+      "lines": 119740
+    },
+    {
+      "code": "99212",
+      "lines": 118284
+    },
+    {
+      "code": "93010",
+      "lines": 116120
+    },
+    {
+      "code": "71010",
+      "lines": 114672
+    },
+    {
+      "code": "99233",
+      "lines": 108599
+    },
+    {
+      "code": "71020",
+      "lines": 87358
+    },
+    {
+      "code": "98941",
+      "lines": 86613
+    }
+  ],
+  "invalid_procedure_codes": [
+    {
+      "code": "25000",
+      "slots": 1578
+    },
+    {
+      "code": "41401",
+      "slots": 1363
+    },
+    {
+      "code": "42731",
+      "slots": 1174
+    },
+    {
+      "code": "53081",
+      "slots": 1030
+    },
+    {
+      "code": "51881",
+      "slots": 558
+    },
+    {
+      "code": "40390",
+      "slots": 554
+    },
+    {
+      "code": "41400",
+      "slots": 477
+    },
+    {
+      "code": "40391",
+      "slots": 466
+    },
+    {
+      "code": "V1582",
+      "slots": 451
+    },
+    {
+      "code": "V4582",
+      "slots": 389
+    }
+  ]
+}
