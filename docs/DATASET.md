@@ -28,12 +28,16 @@ One JSON object per line in `data/dataset/train.jsonl` and `test.jsonl`, split b
 
 `ground_truth` holds thirteen fields of the capstone's `InsuranceClaimExtraction` schema.
 
-## Changes from the published version
+## Published versions
 
-[Version 1 on Hugging Face](https://huggingface.co/datasets/Lucius-Morningstar/cms-desynpuf-insurance-claims) was built
-by the original scripts and is unchanged. Rebuilding its 400 claims with this pipeline showed the following:
+The dataset is
+[on Hugging Face](https://huggingface.co/datasets/Lucius-Morningstar/cms-desynpuf-insurance-claims). Version 2.0 is the
+output of this pipeline, byte for byte. Version 1.0 was built by the original scripts and stays available under its
+tag. Pin `revision="v2.0"` or `revision="v1.0"` when loading it, because the default follows the latest version.
 
-| In version 1 | Rows affected | Now |
+Rebuilding the 400 claims of version 1.0 with this pipeline showed the following:
+
+| In version 1.0 | Rows affected | Now |
 | --- | ---: | --- |
 | Every claim was labelled `approved` | 4 | 3 are `partial` and 1 is `denied`, with reasons |
 | A $0.00 payment was recorded as a missing amount | 10 | Recorded as `0.0` |
@@ -43,8 +47,8 @@ by the original scripts and is unchanged. Rebuilding its 400 claims with this pi
 
 239 of the 400 documents are byte-for-byte the same. Physician claims now also show how each line was decided.
 
-The new sample contains different claims from version 1, so scores on the two are not directly comparable. Publish it
-as a separate version.
+Version 2.0 contains different claims from version 1.0, so scores on the two are not directly comparable. After a change
+that alters the splits, publish a new version and tag; do not replace the files under an existing one.
 
 ## Limits
 
